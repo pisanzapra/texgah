@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>TeXgâh</title>
+<meta name="claude:search" content="TeXgâh: Türkçe LaTeX editörü ve derleyicisi. Projeler, şablon galerisi, dosya ağacı, renkli kod editörü, komut tamamlama, sürüm geçmişi ve yan yana PDF önizleme içerir. Belgeler tarayıcının içinde derlenir, sunucuya gönderilmez. Koyu yeşil araç çubuklu, Overleaf benzeri çevrimiçi LaTeX stüdyosu; telefonda da çalışır.">
+<meta name="description" content="Tarayıcıda çalışan Türkçe LaTeX editörü. Belgeler cihazdan çıkmadan derlenir.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b7a4b'/%3E%3Cpath d='M7 9h18v4h-7v12h-4V13H7z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121915);--ink:light-dark(#14201a,#e9f1ec);--dim:light-dark(#53635a,#a3b5aa);--zone:light-dark(#edf2ef,#0b100d);--line:light-dark(#cfdad3,#2c3a32);--bar:#14241c;--bar2:#1d3328;--barink:#f1f7f3;--bardim:#a9c0b3;--go:#0b7a4b;--link:light-dark(#0a6b42,#62d39b);--bad:light-dark(#b3142b,#ff8c98);--badbg:light-dark(#ffeaed,#35121b);--uyari:light-dark(#8a5200,#ffc46b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:var(--bg);cursor:pointer;white-space:nowrap}
+button.ana{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+input,textarea.alan,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:16px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--go);margin:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:1px}
+h2{font-size:20px;line-height:1.25;margin:0}p{margin:0}ul,ol{list-style:none;margin:0;padding:0}
+.dim{color:var(--dim);font-size:14px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media(pointer:fine){button{min-height:34px;padding:0 11px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-ev" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-geri" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></symbol>
+<symbol id="i-ileri" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></symbol>
+<symbol id="i-ara" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="i-madde" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-sayili" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M4 4v5M3 14h3l-3 4h3"/></symbol>
+<symbol id="i-tablo" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M3 14.5h18M10 5v14"/></symbol>
+<symbol id="i-resim" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.4"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></symbol>
+<symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-gunluk" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
+<symbol id="i-dosya" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/></symbol>
+<symbol id="i-gecmis" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8 8 0 00-7 4M4 4v4h4M12 8v4l3 2"/></symbol>
+<symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-art" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-uc" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.2"/></symbol>
+</defs></svg>
+
+<style>
+#ev{height:100%;display:flex;flex-direction:column}
+#ev>header{background:var(--bar);color:var(--barink);display:flex;align-items:center;gap:10px;padding:10px 16px;flex:none}
+#ev h1{font-size:20px;margin:0;flex:1}#ev>header span{color:var(--bardim);font-size:14px}
+#evgovde{flex:1;display:flex;min-height:0;flex-direction:column}
+#evyan{background:var(--zone);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px 12px;overflow-x:auto;flex:none;align-items:center}
+#evyan button{flex:none}#evyan nav{display:flex;gap:4px}
+#evyan nav button{border-color:transparent;background:none}
+#evyan nav button[aria-current=page]{background:var(--bg);border-color:var(--line);font-weight:600}
+#evyan .dim{display:none}
+#evana{flex:1;overflow-y:auto;padding:18px 16px 40px}
+#evana>*{max-width:1060px;margin-inline:auto}
+#evana h2{margin-block:0 10px}
+#galeri{display:flex;gap:16px;overflow-x:auto;padding:4px 0 10px}
+#galeri.tam{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:26px 18px;overflow:visible}
+#galeri button{flex:none;width:132px;height:auto;padding:0;border:0;background:none;text-align:start;white-space:normal;display:flex;flex-direction:column}
+#galeri.tam button{width:100%}
+#galeri img{width:100%;aspect-ratio:1/1.414;object-fit:cover;object-position:top;background:#fff;border:1px solid var(--line);border-radius:5px;display:block}
+#galeri button:hover img{border-color:var(--go);box-shadow:0 0 0 2px var(--go)}
+#galeri b{margin-top:7px;font-size:15px}#galeri small{color:var(--dim);font-size:13px;line-height:1.35}
+.projebas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:20px 0 10px}
+.projebas h2{flex:1 1 130px;margin:0!important}.projebas input[type=search]{flex:1 1 190px;max-width:360px}
+#projeler{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#projeler li{display:flex;align-items:center;gap:4px;padding-inline:12px 6px}#projeler li+li{border-top:1px solid var(--line)}
+#projeler li.bos{padding:22px 14px}
+#projeler .ad{flex:1;border:0;background:none;text-align:start;padding:11px 0;height:auto;white-space:normal;overflow-wrap:anywhere;font-size:16px;font-weight:600;color:var(--link)}
+#projeler .ad small{display:block;font-weight:400}
+#projeler time{display:none;width:130px;flex:none}
+#projeler .hizli{display:none}
+.simgeli{padding:0 9px;display:inline-grid;place-items:center;border-color:transparent;background:none}
+#birak{position:fixed;inset:0;z-index:20;background:#04100acc;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:600;pointer-events:none;text-align:center;padding:24px;border:4px dashed #2bbd7b}
+@media(min-width:900px){
+ #evgovde{flex-direction:row}
+ #evyan{flex-direction:column;align-items:stretch;width:230px;border-bottom:0;border-inline-end:1px solid var(--line);padding:16px 12px;overflow:visible}
+ #evyan nav{flex-direction:column;margin-block:10px}#evyan button{text-align:start}#evyan .ana{text-align:center}#evyan .dim{display:block;margin-top:auto}
+ #projeler time{display:block}#projeler .ad small i{display:none}#projeler .hizli{display:inline-grid}
+}
+</style>
+<div id="ev">
+  <header><h1>TeXgâh</h1><span id="kipYazi"></span></header>
+  <div id="evgovde">
+  <div id="evyan">
+    <button class="ana" id="yeniProje">Yeni proje</button>
+    <button id="zipAl">Tex veya zip yükle</button><input type="file" id="zipGir" multiple hidden>
+    <nav id="evnav" aria-label="Bölümler"><button data-g="projeler">Projeler</button><button data-g="sablonlar">Şablonlar</button><button data-g="cop">Çöp kutusu</button></nav>
+    <button id="yedek" hidden>Tümünü yedekle</button>
+    <p class="dim">Projeler yalnızca bu tarayıcıda saklanır. Tarayıcı verileri silinirse onlar da gider, arada yedek alın.</p>
+  </div>
+  <div id="evana">
+    <p id="kayitYok" class="dim" hidden style="padding:10px 12px;background:var(--badbg);color:var(--bad);border-radius:7px;margin-bottom:14px">Tarayıcınız kayıt alanını açmadı. Çalışabilirsiniz ama sayfa kapanınca belgeler silinir. Gizli sekmedeyseniz normal sekmede açın, yoksa zip olarak indirin.</p>
+    <h2 id="sabBas">Şablonla başla</h2>
+    <div id="galeri"><p id="yukleniyor">Şablonlar yükleniyor…</p></div>
+    <div id="projeBolum"><div class="projebas"><h2 id="listeBaslik">Projeler</h2><input type="search" id="projeAra" placeholder="Projelerde ara" aria-label="Projelerde ara"></div>
+    <ul id="projeler"></ul></div>
+  </div>
+  </div>
+</div>
+<div id="birak" hidden>Dosyayı bırakın: .tex, .zip veya resim</div>
+
+<style>
+#atolye{height:100%;display:flex;flex-direction:column}
+#cubuk{background:var(--bar);color:var(--barink);display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;flex:none}
+#cubuk button{background:none;border-color:transparent;color:inherit}
+#cubuk button.simgeli{padding:0 10px}
+#cubuk button:hover{background:var(--bar2)}#cubuk :focus-visible{outline-color:#fff}
+#projeAd{flex:1 1 0;font-weight:600;overflow:hidden;text-overflow:ellipsis;text-align:start}
+#cubuk #derle{background:#17a566;color:#04160d;font-weight:700;min-width:92px}
+#cubuk #derle:hover{background:#2bbd7b}
+#cubuk #derle.dur{background:#ffd7dc;color:#6d0717}
+#sekmeler{display:flex;order:9;flex:1 0 100%;gap:4px}
+#sekmeler button{flex:1;min-height:40px;color:var(--bardim)}
+#sekmeler button[aria-selected=true]{background:var(--bar2);color:#fff;font-weight:600}
+#govde{flex:1;display:flex;min-height:0;position:relative}
+#yan{background:var(--bar2);color:var(--barink);width:min(290px,84vw);flex:none;display:none;flex-direction:column;overflow-y:auto;position:absolute;inset:0 auto 0 0;z-index:5;box-shadow:6px 0 24px #0007}
+#yan.acik{display:flex}
+#yan button{background:none;border-color:transparent;color:inherit}#yan button:hover{background:#ffffff14}#yan :focus-visible{outline-color:#fff}
+.yanbas{display:flex;align-items:center;padding:6px 6px 2px 14px;font-size:14px;color:var(--bardim)}.yanbas b{flex:1}
+#agac li{display:flex;align-items:center}
+#agac li.acikdosya{background:#0b7a4b}
+#agac .d{flex:1;display:flex;gap:8px;align-items:center;text-align:start;border-radius:0;overflow:hidden;font-size:15px}
+#agac .d span{overflow:hidden;text-overflow:ellipsis}#agac .d em{font-style:normal;font-size:12px;color:var(--bardim)}#agac li.acikdosya em{color:#e2f5ea}
+#agac svg{flex:none;width:17px}
+#taslak{padding-bottom:12px}
+#taslak button{display:block;width:100%;text-align:start;border-radius:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-height:36px}
+#govde>section{flex:1;display:none;flex-direction:column;min-height:0}
+#govde>section.acik{display:flex}
+#ayrac{display:none}
+#durum{flex:none;padding:3px 12px;min-height:30px;font-size:14px;background:var(--zone);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}
+#durum span:first-child{flex:1}#durum progress{width:110px;accent-color:var(--go)}
+#durum.hata{background:var(--badbg);color:var(--bad)}
+#durum button{min-height:30px;padding:0 10px;font-size:14px;color:var(--ink)}
+@media(min-width:900px){
+ #sekmeler{order:0;flex:none}#sekmeler button{min-height:32px}#sekme-pdf,#sekmeler:has(#sekme-liste[hidden]){display:none}
+ #yan{position:static;width:230px;box-shadow:none}
+ #atolye.yansiz #yan{display:none}#atolye:not(.yansiz) #yan{display:flex}
+ #govde>#pdf{display:flex;flex:0 0 var(--pdfw,45%)}
+ #ayrac{display:block;flex:none;width:9px;cursor:col-resize;background:var(--line);touch-action:none;border:0;padding:0;border-radius:0;min-height:0}
+ #ayrac:hover{background:var(--go)}
+}
+</style>
+<div id="atolye" hidden>
+<header id="cubuk">
+  <button class="simgeli" id="evBtn" aria-label="Projelere dön" title="Projeler"><svg class="i"><use href="#i-ev"/></svg></button>
+  <button class="simgeli" id="yanBtn" aria-label="Dosyalar ve taslak" title="Dosyalar ve taslak"><svg class="i"><use href="#i-menu"/></svg></button>
+  <button id="projeAd" title="Projeyi yeniden adlandır"></button>
+  <div id="sekmeler" role="tablist"><button role="tab" id="sekme-kod">Kod</button><button role="tab" id="sekme-liste">Liste</button><button role="tab" id="sekme-pdf">PDF</button></div>
+  <button class="simgeli" id="ayarBtn" aria-label="Ayarlar" title="Ayarlar"><svg class="i"><use href="#i-ayar"/></svg></button>
+  <button id="derle" class="derleD" title="Ctrl+Enter">Derle</button>
+</header>
+<div id="govde">
+<aside id="yan" aria-label="Dosyalar ve taslak">
+  <div class="yanbas"><b>Dosyalar</b><button class="simgeli" id="yeniDosya" aria-label="Yeni dosya" title="Yeni dosya"><svg class="i"><use href="#i-art"/></svg></button><button class="simgeli" id="projeZip" aria-label="Projeyi zip olarak indir" title="Projeyi zip olarak indir" hidden><svg class="i"><use href="#i-indir"/></svg></button><button id="yukleBtn">Yükle</button><input type="file" id="yukle" multiple hidden></div>
+  <ul id="agac"></ul>
+  <div class="yanbas" style="margin-top:10px"><b>Belge taslağı</b></div>
+  <div id="taslak"></div>
+  <button id="gecmisBtn" style="display:flex;gap:8px;align-items:center;border-top-color:#ffffff30;border-radius:0;flex:none"><svg class="i"><use href="#i-gecmis"/></svg>Sürüm geçmişi</button>
+</aside>
+
+<style>
+.arac{display:flex;gap:2px;overflow-x:auto;padding:4px 6px;border-bottom:1px solid var(--line);flex:none;align-items:center;background:var(--bg)}
+.arac button{flex:none;min-width:40px;padding:0 9px;border-color:transparent}.arac button:hover{background:var(--zone)}
+.arac select{width:auto;flex:none;min-height:36px;padding:3px 6px;font-size:16px}
+.arac i.a{flex:none;width:1px;height:22px;background:var(--line);margin-inline:4px}
+#simgeler{border-bottom:0;border-top:1px solid var(--line)}#simgeler button{font-family:ui-monospace,Menlo,Consolas,monospace}
+@media(pointer:fine){#simgeler{display:none}.arac select{font-size:14px}.arac button{min-width:32px;padding:0 7px}}
+#araKutu{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--zone);flex:none}#araKutu input{flex:1 1 130px}
+#kod{background:var(--bg);color:var(--ink)}#kod.acikTema{color-scheme:light}#kod.koyuTema{color-scheme:dark}
+#kaydir{flex:1;overflow-y:auto;overscroll-behavior:contain;position:relative}
+#ed{display:grid;min-height:100%;font:var(--yazi,16px)/1.55 ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;font-variant-ligatures:none;tab-size:2}
+#ed>*{grid-area:1/1;margin:0;padding:8px 10px 40vh 48px;border:0;font:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+#renk{pointer-events:none;counter-reset:s;background:linear-gradient(90deg,var(--zone) 40px,transparent 0)}
+#renk div{position:relative;min-height:1.55em}
+#renk div::before{counter-increment:s;content:counter(s);position:absolute;left:-48px;width:34px;text-align:right;color:var(--dim);font-size:12px;line-height:calc(var(--yazi,16px)*1.55)}
+#renk .simdi{background:light-dark(#0b7a4b12,#62d39b16)}#renk .yanlis{background:var(--badbg)}
+#renk .k{color:light-dark(#0b57b0,#82b7ff)}#renk .o{color:light-dark(#8a1f8f,#e59bea)}#renk .y{color:light-dark(#5d6f65,#8ba396)}#renk .p{color:light-dark(#9a4a00,#ffb86b)}#renk .m{color:light-dark(#0a6b42,#7fdcab)}
+#kaynak{background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;width:100%;height:100%;outline:none;border-radius:0}
+#kaynak::selection{background:#2bbd7b55}
+#oneri{position:absolute;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 22px #0004;max-height:230px;overflow-y:auto;width:min(290px,86vw)}
+#oneri li{padding:9px 12px;font:15px/1.3 ui-monospace,Menlo,Consolas,monospace;cursor:pointer;overflow-wrap:anywhere}#oneri li[aria-selected=true]{background:var(--go);color:#fff}
+@media(pointer:fine){#oneri li{padding:4px 10px;font-size:13px}}
+</style>
+<section id="kod" role="tabpanel" aria-label="Kod">
+  <div class="arac" id="bicim">
+    <button id="geri" aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg class="i"><use href="#i-geri"/></svg></button><button id="ileri" aria-label="Yinele" title="Yinele (Ctrl+Y)"><svg class="i"><use href="#i-ileri"/></svg></button><i class="a"></i>
+    <select id="baslikSec" aria-label="Başlık düzeyi"><option value="">Başlık</option><option value="chapter">Kısım</option><option value="section">Bölüm</option><option value="subsection">Alt bölüm</option><option value="subsubsection">Alt alt bölüm</option></select>
+    <button data-sar="textbf" aria-label="Kalın" title="Kalın (Ctrl+B)"><b>B</b></button><button data-sar="textit" aria-label="İtalik" title="İtalik (Ctrl+I)"><i style="font-family:serif">I</i></button><button data-sar="underline" aria-label="Altı çizili" title="Altı çizili"><u>U</u></button><button data-sar="texttt" aria-label="Daktilo" title="Daktilo"><code>T</code></button><i class="a"></i>
+    <button id="formul" aria-label="Formül" title="Formül" style="font-family:serif">∑</button><button id="bagEkle" aria-label="Bağlantı" title="Bağlantı"><svg class="i"><use href="#i-bag"/></svg></button><button id="resimEkle" aria-label="Resim" title="Resim"><svg class="i"><use href="#i-resim"/></svg></button><button id="tabloEkle" aria-label="Tablo" title="Tablo"><svg class="i"><use href="#i-tablo"/></svg></button><button id="maddeEkle" aria-label="Maddeler" title="Maddeler"><svg class="i"><use href="#i-madde"/></svg></button><button id="sayiliEkle" aria-label="Numaralı liste" title="Numaralı liste"><svg class="i"><use href="#i-sayili"/></svg></button><i class="a"></i>
+    <button id="araBtn" aria-label="Ara" title="Ara (Ctrl+F)"><svg class="i"><use href="#i-ara"/></svg></button><button id="kopya">Kopyala</button>
+  </div>
+  <div id="araKutu" hidden><input id="araMetin" placeholder="Ara" aria-label="Aranan"><input id="degMetin" placeholder="Yenisi" aria-label="Yeni metin"><button id="bul">Bul</button><button id="degistir">Değiştir</button><button id="tumu">Tümünü</button></div>
+  <div id="kaydir"><div id="ed"><pre id="renk" aria-hidden="true"></pre><textarea id="kaynak" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="LaTeX kodu"></textarea></div><ul id="oneri" role="listbox" hidden></ul></div>
+  <div class="arac" id="simgeler"></div>
+</section>
+
+<style>
+#liste{overflow-y:auto;padding:16px;gap:14px}
+#liste>*{width:100%;max-width:720px;margin-inline:auto;flex:none}
+.alanlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--dim)}label>input,label>textarea,label>select{margin-top:3px;color:var(--ink)}
+label.kutu{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}label.kutu>*{margin:0}
+.bas{display:flex;align-items:center;gap:10px}.bas h2{flex:1}
+#urunler{border-top:1px solid var(--line)}
+#urunler li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+#urunler .no{width:26px;text-align:end;color:var(--dim)}
+#urunler div{flex:1;overflow-wrap:anywhere}
+</style>
+<section id="liste" role="tabpanel" aria-label="Liste">
+  <details id="bilgi"><summary><b>Belge bilgileri</b></summary><div class="alanlar" id="bilgiAlan" style="margin-top:10px"></div></details>
+  <div class="bas" id="listeBas"><h2>Ürünler <span id="adet" class="dim"></span></h2><button class="ana" id="ekleBtn">Ürün ekle</button></div>
+  <ol id="urunler"></ol>
+</section>
+
+<button id="ayrac" aria-label="PDF bölümünün genişliği, ok tuşlarıyla değişir"></button>
+
+<style>
+#pdf{background:var(--zone)}
+#derleP{min-width:88px!important;background:var(--go)!important}#derleP.dur{background:var(--bad)!important;color:var(--bg)}
+@media(max-width:899px){#derleP,#derleMenu{display:none}}
+@media(min-width:900px){#cubuk #derle{display:none}}
+#sayfalar{flex:1;overflow:auto;padding:12px;text-align:center}
+#sayfalar canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 5px #0004}
+#pdfBos{margin:auto;padding:24px;text-align:center;max-width:400px}
+#gunlukBtn{display:inline-flex;gap:6px;align-items:center}#gunlukBtn b{background:var(--uyari);color:var(--bg);border-radius:9px;padding:0 6px;font-size:12px;line-height:18px}#gunlukBtn b.h{background:var(--bad)}
+#gunluk{flex:1;overflow-y:auto;padding:12px;background:var(--bg)}
+#gunluk article{border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-bottom:10px}
+#gunluk article.h{background:var(--badbg);border-color:var(--bad)}#gunluk article b{color:var(--uyari)}#gunluk article.h b{color:var(--bad)}
+#gunluk code{display:block;margin:4px 0;overflow-wrap:anywhere;font-size:14px;white-space:pre-wrap}
+#gunluk pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<section id="pdf" role="tabpanel" aria-label="PDF">
+  <div class="arac"><button id="derleP" class="ana derleD" title="Ctrl+Enter">Derle</button><button id="derleMenu" class="simgeli" aria-label="Derleme seçenekleri" title="Derleme seçenekleri"><svg class="i"><use href="#i-uc"/></svg></button><button id="gunlukBtn" aria-expanded="false" title="Hatalar ve uyarılar"><svg class="i"><use href="#i-gunluk"/></svg>Günlük <b id="rozet" hidden></b></button><i class="a"></i><button id="kucult" aria-label="Küçült">−</button><button id="sigdir">Sığdır</button><button id="buyut" aria-label="Büyüt">+</button><span class="dim" id="sayfaBilgi" style="flex:1;white-space:nowrap;padding-inline:6px"></span><button id="pdfIndir" class="ana" hidden disabled>PDF indir</button></div>
+  <div id="gunluk" hidden></div>
+  <div id="pdfBos"><h2>PDF burada görünecek</h2><p class="dim" style="margin:6px 0 14px">İlk derlemede derleyici cihazınıza iner, bu biraz sürebilir.</p><button class="ana" id="derle2">Derle</button></div>
+  <div id="sayfalar" hidden></div>
+</section>
+</div>
+<div id="durum" role="status"><span id="durumYazi"></span><progress id="ilerleme" hidden></progress><button id="eylem" hidden></button><span id="sayac" class="dim"></span></div>
+</div>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow-y:auto}
+dialog::backdrop{background:#04100ab3}
+dialog form,dialog .ic{display:grid;gap:12px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+#menuD{width:min(340px,calc(100vw - 24px))}#menuListe button{width:100%;text-align:start;margin-top:6px}
+#gecmisListe li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}#gecmisListe span{flex:1}
+#onizD img{max-width:100%;display:block;margin:auto;background:#fff}
+</style>
+<dialog id="urunD" aria-labelledby="urunBas"><form id="urunF">
+  <h2 id="urunBas">Ürün ekle</h2>
+  <div class="alanlar"><label>Marka<input id="u-marka"></label><label>Model<input id="u-model"></label><label>İsim<input id="u-isim"></label><label>Seri no (isteğe bağlı)<input id="u-seri" autocapitalize="off"></label><label>Tip no (isteğe bağlı)<input id="u-tip" autocapitalize="off"></label></div>
+  <label>Açıklama (isteğe bağlı)<textarea id="u-acik" class="alan" rows="2"></textarea></label>
+  <div class="dugmeler"><button class="ana" type="submit">Kaydet</button><button type="button" id="urunSonraki">Kaydet ve yenisini ekle</button><button type="button" data-kapat>Vazgeç</button></div>
+</form></dialog>
+<dialog id="sorD" aria-labelledby="sorBas"><form id="sorF"><h2 id="sorBas"></h2><p id="sorYazi"></p><input id="sorGir" aria-labelledby="sorBas" autocapitalize="off"><div class="dugmeler"><button class="ana" id="sorEvet"></button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
+<dialog id="menuD" aria-labelledby="menuBas"><h2 id="menuBas" style="overflow-wrap:anywhere"></h2><div id="menuListe"></div></dialog>
+<dialog id="gecmisD" aria-labelledby="gecBas"><div class="ic"><h2 id="gecBas">Sürüm geçmişi</h2><p class="dim">Her başarılı derlemede metin değiştiyse bir sürüm saklanır. Son 25 sürüm tutulur, resimler dahil değildir.</p><ul id="gecmisListe"></ul><div class="dugmeler"><button class="ana" id="surumKaydet">Şimdiki hâli kaydet</button><button data-kapat>Kapat</button></div></div></dialog>
+<dialog id="ayarD" aria-labelledby="ayarBas"><div class="ic"><h2 id="ayarBas">Ayarlar</h2>
+  <label class="kutu"><input type="checkbox" id="a-oto">Yazmayı bırakınca kendiliğinden derle</label>
+  <label class="kutu"><input type="checkbox" id="a-tamam">Komut yazarken öneri göster</label>
+  <div class="alanlar"><label>Editör teması<select id="a-tema"><option value="">Sayfayla aynı</option><option value="acikTema">Açık</option><option value="koyuTema">Koyu</option></select></label><label>Kod yazı boyutu<select id="a-boy"><option>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select></label><label>Ana belge<select id="a-ana"></select></label></div>
+  <p class="dim">Kısayollar: Ctrl+Enter derle, Ctrl+B kalın, Ctrl+I italik, Ctrl+F ara, Ctrl+/ yorum yap. PDF’te bir yazıya çift tıklayınca koddaki yeri açılır.</p>
+  <p class="dim">TeXgâh açık kaynaktır (AGPL-3.0): <a href="https://github.com/pisanzapra/texgah" style="color:var(--link)">github.com/pisanzapra/texgah</a>. Derleyici: SwiftLaTeX pdfTeX (AGPL-3.0), TeX Live 2023 paketleri. Önizleme: PDF.js (Apache-2.0). Bu sayfa bağımsızdır, Overleaf ile ilgisi yoktur.</p>
+  <div><button data-kapat>Kapat</button></div></div></dialog>
+<dialog id="onizD" aria-labelledby="onizBas"><div class="ic"><h2 id="onizBas"></h2><img id="onizImg" alt=""><div><button data-kapat>Kapat</button></div></div></dialog>
+
+<script>
+addEventListener('error', e => { if (window.acildi) return; const y = document.getElementById('yukleniyor'); if (y) y.textContent = 'Sayfa açılamadı. Yenileyin. Sürerse tarayıcınızı güncelleyin. (' + (e.message || 'dosya yüklenemedi') + ')'; }, true);
+</script>
+<script src="uygulama.js"></script>
+</body>
+</html>
