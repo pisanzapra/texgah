@@ -5,7 +5,7 @@
 <title>TeXgâh</title>
 <meta name="claude:search" content="TeXgâh: Türkçe LaTeX editörü ve derleyicisi. Projeler, şablon galerisi, dosya ağacı, renkli kod editörü, komut tamamlama, sürüm geçmişi ve yan yana PDF önizleme içerir. Belgeler tarayıcının içinde derlenir, sunucuya gönderilmez. Koyu yeşil araç çubuklu, Overleaf benzeri çevrimiçi LaTeX stüdyosu; telefonda da çalışır.">
 <meta name="description" content="Tarayıcıda çalışan Türkçe LaTeX editörü. Belgeler cihazdan çıkmadan derlenir.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b7a4b'/%3E%3Cpath d='M7 9h18v4h-7v12h-4V13H7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%230b7a4b'/%3E%3Cpath fill='%238fd6b3' d='M13.500 26h5l-3.500 24h-5zM45.500 26h5l3.500 24h-5z'/%3E%3Cpath fill='%23fff' d='M8 15h48v10H37v27H27V25H8z'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121915);--ink:light-dark(#14201a,#e9f1ec);--dim:light-dark(#53635a,#a3b5aa);--zone:light-dark(#edf2ef,#0b100d);--line:light-dark(#cfdad3,#2c3a32);--bar:#14241c;--bar2:#1d3328;--barink:#f1f7f3;--bardim:#a9c0b3;--go:#0b7a4b;--link:light-dark(#0a6b42,#62d39b);--bad:light-dark(#b3142b,#ff8c98);--badbg:light-dark(#ffeaed,#35121b);--uyari:light-dark(#8a5200,#ffc46b)}
@@ -46,13 +46,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <symbol id="i-gecmis" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8 8 0 00-7 4M4 4v4h4M12 8v4l3 2"/></symbol>
 <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-art" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-tema" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500a8.500 8.500 0 010 17z" fill="currentColor"/></symbol>
+<symbol id="i-logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#0b7a4b" stroke="none"/><g stroke="none"><path fill="#8fd6b3" d="M13.500 26h5l-3.500 24h-5zM45.500 26h5l3.500 24h-5z"/><path fill="#fff" d="M8 15h48v10H37v27H27V25H8z"/></g></symbol>
 <symbol id="i-uc" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.2"/></symbol>
 </defs></svg>
 
 <style>
 #ev{height:100%;display:flex;flex-direction:column}
 #ev>header{background:var(--bar);color:var(--barink);display:flex;align-items:center;gap:10px;padding:10px 16px;flex:none}
-#ev h1{font-size:20px;margin:0;flex:1}#ev>header span{color:var(--bardim);font-size:14px}
+#ev h1{font-size:20px;margin:0;flex:1}#ev>header .logo{width:32px;height:32px}#ev>header button{color:inherit}#ev>header :focus-visible{outline-color:#fff}#ev>header span{color:var(--bardim);font-size:14px}
 #evgovde{flex:1;display:flex;min-height:0;flex-direction:column}
 #evyan{background:var(--zone);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px 12px;overflow-x:auto;flex:none;align-items:center}
 #evyan button{flex:none}#evyan nav{display:flex;gap:4px}
@@ -88,13 +90,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 }
 </style>
 <div id="ev">
-  <header><h1>TeXgâh</h1><span id="kipYazi"></span></header>
+  <header><svg class="i logo" aria-hidden="true"><use href="#i-logo"/></svg><h1>TeXgâh</h1><span id="kipYazi"></span><button class="simgeli temaBtn"><svg class="i"><use href="#i-tema"/></svg></button></header>
   <div id="evgovde">
   <div id="evyan">
     <button class="ana" id="yeniProje">Yeni proje</button>
     <button id="zipAl">Tex veya zip yükle</button><input type="file" id="zipGir" multiple hidden>
     <nav id="evnav" aria-label="Bölümler"><button data-g="projeler">Projeler</button><button data-g="sablonlar">Şablonlar</button><button data-g="cop">Çöp kutusu</button></nav>
     <button id="yedek" hidden>Tümünü yedekle</button>
+    <button id="kur" hidden>Uygulama olarak kur</button>
     <p class="dim">Projeler yalnızca bu tarayıcıda saklanır. Tarayıcı verileri silinirse onlar da gider, arada yedek alın.</p>
   </div>
   <div id="evana">
@@ -155,6 +158,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <button class="simgeli" id="yanBtn" aria-label="Dosyalar ve taslak" title="Dosyalar ve taslak"><svg class="i"><use href="#i-menu"/></svg></button>
   <button id="projeAd" title="Projeyi yeniden adlandır"></button>
   <div id="sekmeler" role="tablist"><button role="tab" id="sekme-kod">Kod</button><button role="tab" id="sekme-liste">Liste</button><button role="tab" id="sekme-pdf">PDF</button></div>
+  <button class="simgeli temaBtn"><svg class="i"><use href="#i-tema"/></svg></button>
   <button class="simgeli" id="ayarBtn" aria-label="Ayarlar" title="Ayarlar"><svg class="i"><use href="#i-ayar"/></svg></button>
   <button id="derle" class="derleD" title="Ctrl+Enter">Derle</button>
 </header>
@@ -195,7 +199,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <button id="geri" aria-label="Geri al" title="Geri al (Ctrl+Z)"><svg class="i"><use href="#i-geri"/></svg></button><button id="ileri" aria-label="Yinele" title="Yinele (Ctrl+Y)"><svg class="i"><use href="#i-ileri"/></svg></button><i class="a"></i>
     <select id="baslikSec" aria-label="Başlık düzeyi"><option value="">Başlık</option><option value="chapter">Kısım</option><option value="section">Bölüm</option><option value="subsection">Alt bölüm</option><option value="subsubsection">Alt alt bölüm</option></select>
     <button data-sar="textbf" aria-label="Kalın" title="Kalın (Ctrl+B)"><b>B</b></button><button data-sar="textit" aria-label="İtalik" title="İtalik (Ctrl+I)"><i style="font-family:serif">I</i></button><button data-sar="underline" aria-label="Altı çizili" title="Altı çizili"><u>U</u></button><button data-sar="texttt" aria-label="Daktilo" title="Daktilo"><code>T</code></button><i class="a"></i>
-    <button id="formul" aria-label="Formül" title="Formül" style="font-family:serif">∑</button><button id="bagEkle" aria-label="Bağlantı" title="Bağlantı"><svg class="i"><use href="#i-bag"/></svg></button><button id="resimEkle" aria-label="Resim" title="Resim"><svg class="i"><use href="#i-resim"/></svg></button><button id="tabloEkle" aria-label="Tablo" title="Tablo"><svg class="i"><use href="#i-tablo"/></svg></button><button id="maddeEkle" aria-label="Maddeler" title="Maddeler"><svg class="i"><use href="#i-madde"/></svg></button><button id="sayiliEkle" aria-label="Numaralı liste" title="Numaralı liste"><svg class="i"><use href="#i-sayili"/></svg></button><i class="a"></i>
+    <button id="formul" aria-label="Formül" title="Formül" style="font-family:serif">∑</button><button id="bagEkle" aria-label="Bağlantı" title="Bağlantı"><svg class="i"><use href="#i-bag"/></svg></button><button id="resimEkle" aria-label="Resim" title="Resim"><svg class="i"><use href="#i-resim"/></svg></button><button id="tabloEkle" aria-label="Tablo" title="Tablo ekle veya imlecin olduğu tabloyu düzenle"><svg class="i"><use href="#i-tablo"/></svg></button><button id="maddeEkle" aria-label="Maddeler" title="Maddeler"><svg class="i"><use href="#i-madde"/></svg></button><button id="sayiliEkle" aria-label="Numaralı liste" title="Numaralı liste"><svg class="i"><use href="#i-sayili"/></svg></button><i class="a"></i>
     <button id="araBtn" aria-label="Ara" title="Ara (Ctrl+F)"><svg class="i"><use href="#i-ara"/></svg></button><button id="kopya">Kopyala</button>
   </div>
   <div id="araKutu" hidden><input id="araMetin" placeholder="Ara" aria-label="Aranan"><input id="degMetin" placeholder="Yenisi" aria-label="Yeni metin"><button id="bul">Bul</button><button id="degistir">Değiştir</button><button id="tumu">Tümünü</button></div>
@@ -263,13 +267,33 @@ dialog form,dialog .ic{display:grid;gap:12px}
   <label>Açıklama (isteğe bağlı)<textarea id="u-acik" class="alan" rows="2"></textarea></label>
   <div class="dugmeler"><button class="ana" type="submit">Kaydet</button><button type="button" id="urunSonraki">Kaydet ve yenisini ekle</button><button type="button" data-kapat>Vazgeç</button></div>
 </form></dialog>
+<style>
+#tabloD{width:min(900px,calc(100vw - 24px))}
+#tkap{overflow:auto;max-height:46dvh;border:1px solid var(--line);border-radius:7px}
+#tkap table{border-collapse:collapse;min-width:100%}
+#tkap th,#tkap td{border:1px solid var(--line);padding:0}
+#tkap input{border:0;border-radius:0;min-width:110px;min-height:42px;background:none}
+#tkap input:focus{outline:2px solid var(--link);outline-offset:-2px}
+#tkap .bs input{font-weight:700;background:var(--zone)}
+#tkap th button{width:100%;border:0;border-radius:0;background:var(--zone);color:var(--dim);min-height:36px;font-size:13px}
+</style>
+<dialog id="tabloD" aria-labelledby="tabloBas"><form id="tabloF">
+  <h2 id="tabloBas">Tablo</h2>
+  <div class="dugmeler"><button type="button" id="t-satir">Satır ekle</button><button type="button" id="t-sutun">Sütun ekle</button><button type="button" id="t-satirsil">Satırı sil</button><button type="button" id="t-sutunsil">Sütunu sil</button></div>
+  <div id="tkap"></div>
+  <p class="dim">Excel veya Sheets'ten kopyaladığınız hücreleri bir hücreye yapıştırabilirsiniz. Hizayı değiştirmek için sütun başlığına dokunun. Formülü $x^2$ gibi yazın.</p>
+  <div class="alanlar"><label>Çizgiler<select id="t-cizgi"><option value="kitap">Sade (booktabs)</option><option value="tam">Tüm çizgiler</option><option value="yok">Çizgisiz</option></select></label><label id="t-baslikL">Tablo başlığı (isteğe bağlı)<input id="t-baslik"></label></div>
+  <label class="kutu"><input type="checkbox" id="t-ilk">İlk satır başlık satırı</label>
+  <div class="dugmeler"><button class="ana" id="t-tamam">Ekle</button><button type="button" data-kapat>Vazgeç</button></div>
+</form></dialog>
 <dialog id="sorD" aria-labelledby="sorBas"><form id="sorF"><h2 id="sorBas"></h2><p id="sorYazi"></p><input id="sorGir" aria-labelledby="sorBas" autocapitalize="off"><div class="dugmeler"><button class="ana" id="sorEvet"></button><button type="button" data-kapat>Vazgeç</button></div></form></dialog>
 <dialog id="menuD" aria-labelledby="menuBas"><h2 id="menuBas" style="overflow-wrap:anywhere"></h2><div id="menuListe"></div></dialog>
 <dialog id="gecmisD" aria-labelledby="gecBas"><div class="ic"><h2 id="gecBas">Sürüm geçmişi</h2><p class="dim">Her başarılı derlemede metin değiştiyse bir sürüm saklanır. Son 25 sürüm tutulur, resimler dahil değildir.</p><ul id="gecmisListe"></ul><div class="dugmeler"><button class="ana" id="surumKaydet">Şimdiki hâli kaydet</button><button data-kapat>Kapat</button></div></div></dialog>
 <dialog id="ayarD" aria-labelledby="ayarBas"><div class="ic"><h2 id="ayarBas">Ayarlar</h2>
   <label class="kutu"><input type="checkbox" id="a-oto">Yazmayı bırakınca kendiliğinden derle</label>
   <label class="kutu"><input type="checkbox" id="a-tamam">Komut yazarken öneri göster</label>
-  <div class="alanlar"><label>Editör teması<select id="a-tema"><option value="">Sayfayla aynı</option><option value="acikTema">Açık</option><option value="koyuTema">Koyu</option></select></label><label>Kod yazı boyutu<select id="a-boy"><option>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select></label><label>Ana belge<select id="a-ana"></select></label></div>
+  <div class="alanlar"><label>Görünüm<select id="a-gorunum"><option value="">Cihazla aynı</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label><label>Editör teması<select id="a-tema"><option value="">Sayfayla aynı</option><option value="acikTema">Açık</option><option value="koyuTema">Koyu</option></select></label><label>Kod yazı boyutu<select id="a-boy"><option>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select></label><label>Ana belge<select id="a-ana"></select></label></div>
+  <div id="cevrimdisi" hidden><button id="hepsiIndir">İnternetsiz kullanım için her şeyi indir</button><p class="dim" id="hepsiYazi" style="margin-top:6px">Bütün paketler ve yazı tipleri cihaza iner. En çok 72 MB, Wi-Fi önerilir.</p></div>
   <p class="dim">Kısayollar: Ctrl+Enter derle, Ctrl+B kalın, Ctrl+I italik, Ctrl+F ara, Ctrl+/ yorum yap. PDF’te bir yazıya çift tıklayınca koddaki yeri açılır.</p>
   <p class="dim">TeXgâh açık kaynaktır (AGPL-3.0): <a href="https://github.com/pisanzapra/texgah" style="color:var(--link)">github.com/pisanzapra/texgah</a>. Derleyici: SwiftLaTeX pdfTeX (AGPL-3.0), TeX Live 2023 paketleri. Önizleme: PDF.js (Apache-2.0). Bu sayfa bağımsızdır, Overleaf ile ilgisi yoktur.</p>
   <div><button data-kapat>Kapat</button></div></div></dialog>
