@@ -76,7 +76,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #galeri b{margin-top:7px;font-size:15px}#galeri small{color:var(--dim);font-size:13px;line-height:1.35}
 .projebas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 12px}
 #sabUst{display:flex;align-items:center;gap:10px;margin:26px auto 10px}#sabUst h2{flex:1;margin:0!important}
-#galeri h3{grid-column:1/-1;margin:14px 0 -12px;font-size:17px}
+#galeri h3{grid-column:1/-1;margin:0 0 -14px;font-size:17px;border-top:1px solid var(--line)}#galeri h3:first-child{border-top:0}#galeri h3.kapali{margin-bottom:-26px}#galeri h3:last-of-type.kapali{margin-bottom:0}
+#galeri h3 button{width:100%;min-height:48px;flex-direction:row;align-items:center;gap:10px;font:inherit;color:inherit;border-radius:0}#galeri h3 .dim{font-weight:400}#galeri h3 button::before{content:'';flex:none;width:8px;height:8px;margin:0 4px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}#galeri h3.kapali button::before{transform:rotate(-45deg)}
 #ydSatir:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px}#ydYazi{flex:1 1 220px}.dim.kotu,.kotu{color:var(--bad)}#gizliNot{margin-bottom:10px}
 #projeler li.grup{min-height:44px}#projeler li.grup>svg{color:var(--link);flex:none;margin-inline:1px}#projeler li.grup .ad{font-weight:600}
 .projebas h2{flex:1 1 130px;margin:0!important}.projebas input[type=search]{flex:1 1 190px;max-width:360px}

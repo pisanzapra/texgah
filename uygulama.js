@@ -373,10 +373,18 @@ async function projeKur(ad, files, ana, ek) {
   try { await yaz('pr:' + id, p); } catch (e) { bellek.set('pr:' + id, p); }
   return id;
 }
+/* Şablon başlıkları açılıp kapanır, seçim bu cihazda hatırlanır. İlk açılışta yalnızca genel şablonlar açıktır. */
+let grAcik = {}; try { grAcik = JSON.parse(localStorage.getItem('texgah.gruplar') || '{}') || {}; } catch (e) {}
 function galeriCiz() {
   const kart = s => el('button', { onclick: () => sablondan(s) }, el('img', { src: s.zip || s.belge ? gizliResim[s.id] || '' : `onizleme/${s.id}.png`, alt: '', loading: 'lazy' }), el('b', { textContent: s.ad }), el('small', { textContent: s.aciklama }));
   const gr = [...new Set(gizliSablon.map(s => s.grup))];
-  $('galeri').replaceChildren(...sablonlar.map(kart), ...gr.flatMap(g => [el('h3', { textContent: g }), ...gizliSablon.filter(s => s.grup === g).map(kart)]));
+  if (!gr.length) return $('galeri').replaceChildren(...sablonlar.map(kart));
+  $('galeri').replaceChildren(...[['Genel şablonlar', sablonlar], ...gr.map(g => [g, gizliSablon.filter(s => s.grup === g)])].flatMap(([g, l], i) => {
+    const kartlar = l.map(kart), h = el('h3'), b = el('button', {}, el('span', { textContent: g }), el('span', { className: 'dim', textContent: l.length }));
+    const ciz = () => { const a = grAcik[g] ?? !i; h.className = a ? '' : 'kapali'; b.setAttribute('aria-expanded', a); for (const k of kartlar) k.hidden = !a; };
+    b.onclick = () => { grAcik[g] = !(grAcik[g] ?? !i); try { localStorage.setItem('texgah.gruplar', JSON.stringify(grAcik)); } catch (e) {} ciz(); };
+    h.append(b); ciz(); return [h, ...kartlar];
+  }));
 }
 async function projeAc(id) {
   const p = await oku('pr:' + id) || bellek.get('pr:' + id); if (!p) return projeCiz();
