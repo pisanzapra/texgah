@@ -19,7 +19,10 @@ button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius
 button.ana{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
 button:disabled{opacity:.5;cursor:default}
 input,textarea.alan,select{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:16px}
-input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--go);margin:0}
+input[type=checkbox]{appearance:none;width:20px;min-height:20px;height:20px;flex:none;margin:0;padding:0;border:1.500px solid var(--dim);border-radius:5px;background:transparent center/14px no-repeat;cursor:pointer}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background-color:var(--go);border-color:var(--go)}
+input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.500l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
+input[type=checkbox]:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7h8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
 :focus-visible{outline:3px solid var(--link);outline-offset:1px}
 h2{font-size:20px;line-height:1.25;margin:0}p{margin:0}ul,ol{list-style:none;margin:0;padding:0}
 .dim{color:var(--dim);font-size:14px}
@@ -41,6 +44,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <symbol id="i-resim" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.4"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/></symbol>
 <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-yukle" viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></symbol>
 <symbol id="i-gunluk" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
 <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/></symbol>
 <symbol id="i-klasor" viewBox="0 0 24 24"><path d="M3 6h6l2 2.500h10V19H3z"/></symbol>
@@ -65,7 +69,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #evyan p.dim{display:none}
 #evyan nav,#etkYan{flex:none}
 #evana{flex:1;overflow-y:auto;padding:18px 16px 40px}
-#evana>*{max-width:1060px;margin-inline:auto}
+#evana>*{max-width:1240px;margin-inline:auto}
 #evana h2{margin-block:0 10px}
 #galeri{display:grid;grid-template-columns:repeat(auto-fill,132px);gap:26px 16px;padding:4px 0 10px}
 #galeri.tam{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:26px 18px}
@@ -190,7 +194,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </header>
 <div id="govde">
 <aside id="yan" aria-label="Dosyalar ve taslak">
-  <div class="yanbas"><b>Dosyalar</b><button class="simgeli" id="yeniKlasor" aria-label="Yeni klasör" title="Yeni klasör"><svg class="i"><use href="#i-yeniklasor"/></svg></button><button class="simgeli" id="yeniDosya" aria-label="Yeni dosya" title="Yeni dosya"><svg class="i"><use href="#i-art"/></svg></button><button class="simgeli" id="projeZip" aria-label="Projeyi zip olarak indir" title="Projeyi zip olarak indir" hidden><svg class="i"><use href="#i-indir"/></svg></button><button id="yukleBtn">Yükle</button><input type="file" id="yukle" multiple hidden></div>
+  <div class="yanbas"><b>Dosyalar</b><button class="simgeli" id="yeniKlasor" aria-label="Yeni klasör" title="Yeni klasör"><svg class="i"><use href="#i-yeniklasor"/></svg></button><button class="simgeli" id="yeniDosya" aria-label="Yeni dosya" title="Yeni dosya"><svg class="i"><use href="#i-art"/></svg></button><button class="simgeli" id="projeZip" aria-label="Projeyi zip olarak indir" title="Projeyi zip olarak indir" hidden><svg class="i"><use href="#i-indir"/></svg></button><button class="simgeli" id="yukleBtn" aria-label="Dosya yükle" title="Dosya yükle"><svg class="i"><use href="#i-yukle"/></svg></button><input type="file" id="yukle" multiple hidden></div>
   <ul id="agac"></ul>
   <div class="yanbas" style="margin-top:10px"><b>Belge taslağı</b></div>
   <div id="taslak"></div>
@@ -270,7 +274,7 @@ label.kutu{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--
 #gunluk pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <section id="pdf" role="tabpanel" aria-label="PDF">
-  <div class="arac"><button id="derleP" class="ana derleD" title="Ctrl+Enter">Derle</button><button id="derleMenu" class="simgeli" aria-label="Derleme seçenekleri" title="Derleme seçenekleri"><svg class="i"><use href="#i-uc"/></svg></button><button id="gunlukBtn" aria-expanded="false" title="Hatalar ve uyarılar"><svg class="i"><use href="#i-gunluk"/></svg>Günlük <b id="rozet" hidden></b></button><i class="a"></i><button id="kucult" aria-label="Küçült">−</button><button id="sigdir">Sığdır</button><button id="buyut" aria-label="Büyüt">+</button><span class="dim" id="sayfaBilgi" style="flex:1;white-space:nowrap;padding-inline:6px"></span><button id="pdfIndir" class="ana" hidden disabled>PDF indir</button></div>
+  <div class="arac"><button id="derleP" class="ana derleD" title="Ctrl+Enter">Derle</button><button id="derleMenu" class="simgeli" aria-label="Derleme seçenekleri" title="Derleme seçenekleri"><svg class="i"><use href="#i-uc"/></svg></button><button id="gunlukBtn" aria-expanded="false" title="Hatalar ve uyarılar"><svg class="i"><use href="#i-gunluk"/></svg>Günlük <b id="rozet" hidden></b></button><i class="a"></i><button id="kucult" aria-label="Küçült">−</button><button id="sigdir">Sığdır</button><button id="buyut" aria-label="Büyüt">+</button><span class="dim" id="sayfaBilgi" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:6px"></span><button id="pdfIndir" class="ana" hidden disabled>PDF indir</button></div>
   <div id="gunluk" hidden></div>
   <div id="pdfBos"><h2>PDF burada görünecek</h2><p class="dim" style="margin:6px 0 14px">İlk derlemede derleyici cihazınıza iner, bu biraz sürebilir.</p><button class="ana" id="derle2">Derle</button></div>
   <div id="sayfalar" hidden></div>

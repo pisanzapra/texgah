@@ -256,7 +256,7 @@ async function gizliBaglan() {
 }
 const gizliKaydet = () => { try { localStorage.setItem(GA, JSON.stringify(gizli)); } catch (e) {} };
 function gizliAyar() { $('g-sahip').value = gizli.sahip; $('g-depo').value = gizli.depo; $('g-anahtar').value = ''; $('g-anahtar').placeholder = gizli.anahtar ? 'Kayıtlı. Değiştirmek için yenisini yapıştırın.' : 'github_pat_…'; $('gizliKes').hidden = !gizli.anahtar; $('g-yedek').checked = gizli.yedek !== false; if (!$('gizliD').open) $('gizliD').showModal(); }
-$('gizliBtn').onclick = gizliAyar;
+$('gizliBtn').onclick = gizliAyar; $('gizliBtn').hidden = !!window.claude; // Claude içindeki sayfa GitHub'a bağlanamaz
 $('gizliF').onsubmit = async e => {
   e.preventDefault(); const a = $('g-anahtar').value.trim(); gizli.sahip = $('g-sahip').value.trim(); gizli.depo = $('g-depo').value.trim(); if (a) gizli.anahtar = a; gizli.yedek = $('g-yedek').checked;
   if (!gizli.sahip || !gizli.depo || !gizli.anahtar) return gizliYaz('Üç alanı da doldurun.', true);
