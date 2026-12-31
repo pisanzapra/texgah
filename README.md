@@ -46,7 +46,7 @@ Bu depoda yalnızca genel şablonlar durur. Kişisel şablonlar ayrı ve **özel
 1. GitHub'da *Settings > Developer settings > Fine-grained tokens* bölümünde yalnızca o depoya erişen, *Contents: Read and write* izinli bir anahtar oluştur. Yalnızca şablonları okuyacaksan *Read-only* yeter, o durumda proje yedeğini kapat.
 2. TeXgâh'ta *Kendi şablonlarım* düğmesine bas, kullanıcı adını, depoyu ve anahtarı yaz.
 
-Depoda `sablonlar.json` (`id`, `ad`, `grup`, `aciklama`, `dosya`, `zip`, `surum` alanlı liste), `sablonlar/*.zip` ve `onizleme.zip` (`<id>.png`) bulunur.
+Depoda `sablonlar.json` (`id`, `ad`, `grup`, `aciklama`, `dosya`, `zip`, `surum` alanlı liste), `sablonlar/*.zip` ve `onizleme.zip` (`<id>.png`) bulunur. `zip` yerine `belge` alanı olan kayıtlar (Word, PDF) proje açmaz, olduğu gibi iner.
 
 ## Projelerin yedeği
 

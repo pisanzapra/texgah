@@ -206,10 +206,18 @@ async function projeCiz() {
   $('yedek').hidden = !indirici || cop || !hepsi.length;
 }
 async function sablondan(s) {
+  if (s.belge) return belgeIndir(s);
   const ad = await sor({ baslik: 'Projenin adı', deger: s.ad, evet: 'Oluştur' }); if (!ad) return;
   if (!s.zip) return projeAc(await projeKur(ad, { [s.dosya]: s.metin }, s.dosya));
   gizliYaz(`${s.ad} indiriliyor…`);
   try { const f = {}; for (const [n, u] of await zipAc(await gizliDosya(s.zip, s.surum))) dosyaKoy(f, n, u); gizliYaz(''); projeAc(await projeKur(ad, f, s.dosya)); }
+  catch (e) { gizliYaz(gizliHata(e), true); }
+}
+/* Gizli depodaki hazır belgeler (Word, PDF formları) proje olmaz, olduğu gibi iner */
+async function belgeIndir(s) {
+  if (!indirici) return gizliYaz('Bu ortam dosya indiremiyor.', true);
+  gizliYaz(`${s.ad} indiriliyor…`);
+  try { const u = await gizliDosya(s.belge, s.surum); await indirici.save({ filename: s.belge.split('/').pop(), data: new Blob([u], { type: /\.pdf$/i.test(s.belge) ? 'application/pdf' : 'application/octet-stream' }) }); gizliYaz(`${s.ad} indirildi.`); }
   catch (e) { gizliYaz(gizliHata(e), true); }
 }
 $('yeniProje').onclick = () => menu('Yeni proje', [...sablonlar.map(s => [s.ad, () => sablondan(s)]), gizliSablon.length && ['Kendi şablonlarım…', () => gorunumAc('sablonlar')], ['Tex veya zip yükle', () => $('zipGir').click()]]);
@@ -242,7 +250,7 @@ async function gizliBaglan() {
     if ((await gizliAl('')).private !== true) throw Object.assign(new Error('açık'), { acik: true });
     const l = JSON.parse(new TextDecoder().decode(await gizliAl('sablonlar.json', true))), zip = await gizliAl('onizleme.zip', true);
     await gizliGoster(l, zip); await yaz('gz:liste', { l, zip }).catch(() => {}); gizliYaz('');
-    const kal = new Set(l.map(s => `gz:${s.zip}:${s.surum}`)); for (const k of await anahtarlar()) if (/^gz:sab/.test(k) && !kal.has(k)) sil(k);
+    const kal = new Set(l.map(s => `gz:${s.zip || s.belge}:${s.surum}`)); for (const k of await anahtarlar()) if (/^gz:(sab|belge)/.test(k) && !kal.has(k)) sil(k);
     $('gizliDurum').hidden = false; $('gizliDurum').textContent = `Bağlı: ${gizli.sahip}/${gizli.depo}, ${l.length} şablon.`; ydYaz(); clearTimeout(ydZ); ydZ = 0; yedekIste(1500);
   } catch (e) { gizliYaz(gizliHata(e), true); }
 }
@@ -366,7 +374,7 @@ async function projeKur(ad, files, ana, ek) {
   return id;
 }
 function galeriCiz() {
-  const kart = s => el('button', { onclick: () => sablondan(s) }, el('img', { src: s.zip ? gizliResim[s.id] || '' : `onizleme/${s.id}.png`, alt: '', loading: 'lazy' }), el('b', { textContent: s.ad }), el('small', { textContent: s.aciklama }));
+  const kart = s => el('button', { onclick: () => sablondan(s) }, el('img', { src: s.zip || s.belge ? gizliResim[s.id] || '' : `onizleme/${s.id}.png`, alt: '', loading: 'lazy' }), el('b', { textContent: s.ad }), el('small', { textContent: s.aciklama }));
   const gr = [...new Set(gizliSablon.map(s => s.grup))];
   $('galeri').replaceChildren(...sablonlar.map(kart), ...gr.flatMap(g => [el('h3', { textContent: g }), ...gizliSablon.filter(s => s.grup === g).map(kart)]));
 }
@@ -984,15 +992,16 @@ $('urunSonraki').onclick = () => { if (urunYaz()) urunAc(-1); };
 /* ---------- Derleyici ---------- */
 let isci = null, hazir = null, mesaj = null;
 const ekPaket = new Set();
-const AD = { 'sablon-paket': 'Şablon paketleri', 'sablon-yazi': 'Şablon yazı tipleri', 'sablon-yazi-2': 'Şablon yazı tipleri', 'sunum': 'Sunum paketleri', 'paketler': 'Ek paketler', 'yazitipi-2': 'Ek yazı tipleri', 'cizim': 'Çizim paketleri', 'yazitipi-ek': 'Ek yazı tipleri', 'yazitipi-cm': 'Ek yazı tipleri' };
+const AD = { 'kaynakca': 'Kaynakça paketleri', 'sablon-paket': 'Şablon paketleri', 'sablon-yazi': 'Şablon yazı tipleri', 'sablon-yazi-2': 'Şablon yazı tipleri', 'sunum': 'Sunum paketleri', 'paketler': 'Ek paketler', 'yazitipi-2': 'Ek yazı tipleri', 'cizim': 'Çizim paketleri', 'yazitipi-ek': 'Ek yazı tipleri', 'yazitipi-cm': 'Ek yazı tipleri' };
 const MOTOR = [['tex/pdftex-worker.js', 'text'], ['tex/pdftex.wasm', 'arrayBuffer'], ['tex/bicim.json', 'text'], ['tex/temel.json', 'text'], ['tex/yazitipi.json', 'text']], SURUM = 'm7:';
+const motorAd = u => SURUM + u + (u === 'tex/temel.json' ? '#2' : ''); // tek dosya değişince ötekiler yeniden inmesin
 const mb = n => (n / 1e6).toFixed(1).replace('.', ',') + ' MB';
 /* Önce cihazda saklanan kopyaya bakar, yoksa indirir. Bağlantı 25 saniye susarsa yeniden dener. */
 const yerel = !!window.YEREL;
 async function yerelOku(u) { const v = window.VERI ??= {}; if (!(u in v)) await betik('veri/' + u.replace(/\//g, '_') + '.js'); const x = v[u]; delete v[u]; if (x === undefined) throw new Error(u); return x; }
 async function indir(u, tur, olay) {
   if (yerel) { const x = await yerelOku(u); if (tur === 'text') return x; const b = atob(x), t = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) t[i] = b.charCodeAt(i); return t.buffer; }
-  if (db) { const v = await islem('readonly', s => s.get(SURUM + u), 12000).catch(() => null); if (v) return tur === 'text' ? new TextDecoder().decode(v) : v.slice(0); }
+  if (db) { const v = await islem('readonly', s => s.get(motorAd(u)), 12000).catch(() => null); if (v) return tur === 'text' ? new TextDecoder().decode(v) : v.slice(0); }
   for (let k = 1; ; k++) {
     let n = 0; const ip = new AbortController();
     try {
@@ -1003,7 +1012,7 @@ async function indir(u, tur, olay) {
         for (;;) { const { done, value } = await sure(o.read(), 25000); if (done) break; p.push(value); n += value.length; olay?.(value.length); }
         const t = new Uint8Array(n); let i = 0; for (const x of p) { t.set(x, i); i += x.length; } b = t.buffer;
       } else { b = await sure(r.arrayBuffer(), 120000); olay?.(b.byteLength); }
-      if (db) islem('readwrite', s => s.put(b.slice(0), SURUM + u), 30000).catch(() => {});
+      if (db) islem('readwrite', s => s.put(b.slice(0), motorAd(u)), 30000).catch(() => {});
       return tur === 'text' ? new TextDecoder().decode(b) : b;
     } catch (e) { ip.abort(); olay?.(-n); if (k >= 3) throw e; await new Promise(r => setTimeout(r, 1000 * k)); }
   }
@@ -1024,7 +1033,7 @@ function iscikur() {
       isci.onmessage = e => e.data.ev === 'ready' ? r() : e.data.ev === 'crash' && j(new Error('Derleyici başlamadı'));
       isci.postMessage({ wasm, fmt, packs: [a, b, ...ek] }, [wasm]);
     }), 90000, 'Derleyici başlamadı');
-    if (db) islem('readwrite', s => { const q = s.getAllKeys(); q.onsuccess = () => { for (const k of q.result) if (/^m\d+:/.test(k) && !String(k).startsWith(SURUM)) s.delete(k); }; return q; }).catch(() => {});
+    if (db) islem('readwrite', s => { const q = s.getAllKeys(); q.onsuccess = () => { for (const k of q.result) if (/^m\d+:/.test(k) && !String(k).startsWith(SURUM) || k === SURUM + 'tex/temel.json') s.delete(k); }; return q; }).catch(() => {});
     isci.onmessage = e => mesaj?.(e.data);
     isci.onerror = e => { e.preventDefault(); mesaj?.({ ev: 'crash', log: '' }); };
   })().catch(e => { iscikapat(); throw e; });
