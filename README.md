@@ -8,8 +8,10 @@ TeX + tezgâh: tarayıcıda çalışan Türkçe LaTeX editörü. Belge kendi cih
 
 - pdfTeX, WebAssembly ile tarayıcının içinde çalışır
 - Yan yana kod ve PDF, telefonda sekmeli görünüm
-- Projeler, renkli etiketler, toplu işlemler, klasörler, belge taslağı, sürüm geçmişi, çöp kutusu
+- Projeler, proje klasörleri, renkli etiketler, toplu işlemler, belge taslağı, sürüm geçmişi, çöp kutusu
 - 10 Türkçe şablon: sunum, envanter, makale, rapor, deney raporu, ödev, dilekçe, özgeçmiş ve diğerleri
+- Proje içinde klasör açma, dosya taşıma, iç içe klasörler
+- Kendi şablonlarını özel GitHub deposundan okuma
 - `beamer` ile sunum
 - Tablo düzenleyici: hücrelere yazma, Excel'den yapıştırma, var olan tabloyu düzenleme
 - Açık ve koyu görünüm
@@ -37,11 +39,20 @@ Tarayıcıda `http://localhost:8000` adresini aç. `index.html` dosyasına çift
 
 **İnternetsiz, çift tıklamalı sürüm:** `python3 araclar/yerel-paket.py` komutu `dist/TeXgah.zip` dosyasını üretir.
 
+## Kendi şablonların
+
+Bu depoda yalnızca genel şablonlar durur. Kişisel şablonlar ayrı ve **özel** bir GitHub deposunda (ör. `texgah-veri`) tutulur, uygulama onları senin erişim anahtarınla okur. Anahtar yalnızca o cihazda saklanır, herkese açık depoya bağlanılmaz.
+
+1. GitHub'da *Settings > Developer settings > Fine-grained tokens* bölümünde yalnızca o depoya erişen, *Contents: Read-only* izinli bir anahtar oluştur.
+2. TeXgâh'ta *Kendi şablonlarım* düğmesine bas, kullanıcı adını, depoyu ve anahtarı yaz.
+
+Depoda `sablonlar.json` (`id`, `ad`, `grup`, `aciklama`, `dosya`, `zip`, `surum` alanlı liste), `sablonlar/*.zip` ve `onizleme.zip` (`<id>.png`) bulunur.
+
 ## Bilinmesi gerekenler
 
 - Projeler tarayıcının IndexedDB alanında durur. Tarayıcı verileri silinirse projeler de gider, "Tümünü yedekle" ile zip alın.
 - İlk derlemede en çok 25 MB iner, sonra cihazda saklanır. Tam internetsiz kullanım için Ayarlar'dan her şeyi indirin.
-- Yaygın paketler vardır, hepsi yoktur. XeLaTeX, LuaLaTeX ve biblatex desteklenmez.
+- Yaygın paketler vardır, hepsi yoktur. XeLaTeX ve LuaLaTeX desteklenmez. `biblatex` yalnızca `backend=bibtex` seçeneğiyle çalışır.
 - `babel` Türkçe ile kullanılırken `\usepackage[turkish,shorthands=off]{babel}` yazın, yoksa `=` işareti bozulur.
 
 ## Dosyalar

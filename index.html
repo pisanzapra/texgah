@@ -43,6 +43,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
 <symbol id="i-gunluk" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></symbol>
 <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/></symbol>
+<symbol id="i-klasor" viewBox="0 0 24 24"><path d="M3 6h6l2 2.500h10V19H3z"/></symbol>
+<symbol id="i-yeniklasor" viewBox="0 0 24 24"><path d="M3 6h6l2 2.500h10V19H3zM12 11v5M9.500 13.500h5"/></symbol>
 <symbol id="i-gecmis" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8 8 0 00-7 4M4 4v4h4M12 8v4l3 2"/></symbol>
 <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
 <symbol id="i-art" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -73,7 +75,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #galeri button:hover img{border-color:var(--link);box-shadow:0 0 0 2px var(--link)}
 #galeri b{margin-top:7px;font-size:15px}#galeri small{color:var(--dim);font-size:13px;line-height:1.35}
 .projebas{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 0 12px}
-#sabBas:not(:first-child){margin-top:26px}
+#sabUst{display:flex;align-items:center;gap:10px;margin:26px auto 10px}#sabUst h2{flex:1;margin:0!important}
+#galeri h3{display:none}#galeri.tam h3{display:block;grid-column:1/-1;margin:14px 0 -12px;font-size:17px}
+.kotu{color:var(--bad)}#gizliNot{margin-bottom:10px}
+#projeler li.grup{min-height:44px}#projeler li.grup>svg{color:var(--link);flex:none;margin-inline:1px}#projeler li.grup .ad{font-weight:600}
 .projebas h2{flex:1 1 130px;margin:0!important}.projebas input[type=search]{flex:1 1 190px;max-width:360px}
 #projeKutu{border:1px solid var(--line);border-radius:8px;overflow:hidden}
 #projeBasi,#projeler li{display:flex;align-items:center;gap:10px;padding-inline:12px 6px}
@@ -119,10 +124,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   </div>
   <div id="evana">
     <p id="kayitYok" class="dim" hidden style="padding:10px 12px;background:var(--badbg);color:var(--bad);border-radius:7px;margin-bottom:14px">Tarayıcınız kayıt alanını açmadı. Çalışabilirsiniz ama sayfa kapanınca belgeler silinir. Gizli sekmedeyseniz normal sekmede açın, yoksa zip olarak indirin.</p>
-    <div id="projeBolum"><div class="projebas"><h2 id="listeBaslik">Projeler</h2><input type="search" id="projeAra" placeholder="Projelerde ara" aria-label="Projelerde ara"></div>
-    <div id="toplu" hidden><b id="topluSay"></b><button data-t="etiket">Etiketle</button><button data-t="zip">Zip olarak indir</button><button data-t="cop">Çöpe at</button><button data-t="geri">Geri al</button><button data-t="sil">Kalıcı sil</button><button data-t="bos">Seçimi kaldır</button></div>
+    <div id="projeBolum"><div class="projebas"><button id="grupGeri" hidden>‹ Projeler</button><h2 id="listeBaslik">Projeler</h2><button id="grupYeni">Yeni klasör</button><input type="search" id="projeAra" placeholder="Projelerde ara" aria-label="Projelerde ara"></div>
+    <div id="toplu" hidden><b id="topluSay"></b><button data-t="etiket">Etiketle</button><button data-t="tasi">Klasöre taşı</button><button data-t="zip">Zip olarak indir</button><button data-t="cop">Çöpe at</button><button data-t="geri">Geri al</button><button data-t="sil">Kalıcı sil</button><button data-t="bos">Seçimi kaldır</button></div>
     <div id="projeKutu"><div id="projeBasi"><input type="checkbox" id="hepsiSec" aria-label="Hepsini seç"><button data-s="ad"></button><button data-s="dosya" class="sg"></button><button data-s="zaman" class="sz"></button><span class="bosluk"></span></div><ul id="projeler"></ul></div></div>
-    <h2 id="sabBas">Şablonla başla</h2>
+    <div id="sabUst"><h2 id="sabBas">Şablonla başla</h2><button id="gizliBtn">Kendi şablonlarım</button></div>
+    <p id="gizliNot" class="dim" role="status" hidden></p>
     <div id="galeri"><p id="yukleniyor">Şablonlar yükleniyor…</p></div>
   </div>
   </div>
@@ -151,7 +157,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #agac li.acikdosya{background:var(--sec);font-weight:600}
 #agac .d{flex:1;display:flex;gap:8px;align-items:center;text-align:start;border-radius:0;overflow:hidden;font-size:15px}
 #agac .d span{overflow:hidden;text-overflow:ellipsis}#agac .d em{font-style:normal;font-size:12px;color:var(--dim)}
-#agac svg{flex:none;width:17px}
+.yanbas .simgeli{padding:0 6px}.yanbas button{padding-inline:7px}.yanbas b{overflow:hidden;text-overflow:ellipsis}#agac svg{flex:none;width:17px}#agac .klasor .d svg{color:var(--link)}#agac .kapali .d svg{fill:currentColor}
 #taslak{padding-bottom:12px}
 #taslak button{display:block;width:100%;text-align:start;border-radius:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-height:36px}
 #govde>section{flex:1;display:none;flex-direction:column;min-height:0}
@@ -182,7 +188,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 </header>
 <div id="govde">
 <aside id="yan" aria-label="Dosyalar ve taslak">
-  <div class="yanbas"><b>Dosyalar</b><button class="simgeli" id="yeniDosya" aria-label="Yeni dosya" title="Yeni dosya"><svg class="i"><use href="#i-art"/></svg></button><button class="simgeli" id="projeZip" aria-label="Projeyi zip olarak indir" title="Projeyi zip olarak indir" hidden><svg class="i"><use href="#i-indir"/></svg></button><button id="yukleBtn">Yükle</button><input type="file" id="yukle" multiple hidden></div>
+  <div class="yanbas"><b>Dosyalar</b><button class="simgeli" id="yeniKlasor" aria-label="Yeni klasör" title="Yeni klasör"><svg class="i"><use href="#i-yeniklasor"/></svg></button><button class="simgeli" id="yeniDosya" aria-label="Yeni dosya" title="Yeni dosya"><svg class="i"><use href="#i-art"/></svg></button><button class="simgeli" id="projeZip" aria-label="Projeyi zip olarak indir" title="Projeyi zip olarak indir" hidden><svg class="i"><use href="#i-indir"/></svg></button><button id="yukleBtn">Yükle</button><input type="file" id="yukle" multiple hidden></div>
   <ul id="agac"></ul>
   <div class="yanbas" style="margin-top:10px"><b>Belge taslağı</b></div>
   <div id="taslak"></div>
@@ -313,10 +319,16 @@ dialog form,dialog .ic{display:grid;gap:12px}
   <label class="kutu"><input type="checkbox" id="a-oto">Yazmayı bırakınca kendiliğinden derle</label>
   <label class="kutu"><input type="checkbox" id="a-tamam">Komut yazarken öneri göster</label>
   <div class="alanlar"><label>Görünüm<select id="a-gorunum"><option value="">Cihazla aynı</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label><label>Editör teması<select id="a-tema"><option value="">Sayfayla aynı</option><option value="acikTema">Açık</option><option value="koyuTema">Koyu</option></select></label><label>Kod yazı boyutu<select id="a-boy"><option>13</option><option>14</option><option>16</option><option>18</option><option>20</option></select></label><label>Ana belge<select id="a-ana"></select></label></div>
-  <div id="cevrimdisi" hidden><button id="hepsiIndir">İnternetsiz kullanım için her şeyi indir</button><p class="dim" id="hepsiYazi" style="margin-top:6px">Bütün paketler ve yazı tipleri cihaza iner. En çok 72 MB, Wi-Fi önerilir.</p></div>
+  <div id="cevrimdisi" hidden><button id="hepsiIndir">İnternetsiz kullanım için her şeyi indir</button><p class="dim" id="hepsiYazi" style="margin-top:6px">Bütün paketler ve yazı tipleri cihaza iner. En çok 101 MB, Wi-Fi önerilir.</p></div>
   <p class="dim">Kısayollar: Ctrl+Enter derle, Ctrl+B kalın, Ctrl+I italik, Ctrl+U altı çizili, Ctrl+Shift+X üstü çizili, Ctrl+F ara, Ctrl+/ yorum yap. PDF’te bir yazıya çift tıklayınca koddaki yeri açılır.</p>
   <p class="dim">TeXgâh açık kaynaktır (AGPL-3.0): <a href="https://github.com/pisanzapra/texgah" style="color:var(--link)">github.com/pisanzapra/texgah</a>. Derleyici: SwiftLaTeX pdfTeX (AGPL-3.0), TeX Live 2023 paketleri. Önizleme: PDF.js (Apache-2.0). Bu sayfa bağımsızdır, Overleaf ile ilgisi yoktur.</p>
   <div><button data-kapat>Kapat</button></div></div></dialog>
+<dialog id="gizliD" aria-labelledby="gizliBas"><form id="gizliF"><h2 id="gizliBas">Kendi şablonlarım</h2>
+  <p class="dim">Şablonlarınız kendi özel GitHub deponuzda durur, başkaları göremez. Anahtar yalnızca bu cihazda saklanır.</p>
+  <div class="alanlar"><label>GitHub kullanıcı adı<input id="g-sahip" autocomplete="off" autocapitalize="off" spellcheck="false"></label><label>Şablon deposu<input id="g-depo" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+  <label>Erişim anahtarı (fine-grained token, Contents: Read-only)<input id="g-anahtar" type="password" autocomplete="off" spellcheck="false"></label>
+  <p id="gizliDurum" class="dim" role="status" hidden></p>
+  <div class="dugmeler"><button class="ana">Bağlan</button><button type="button" id="gizliKes">Bu cihazın bağlantısını kaldır</button><button type="button" data-kapat>Kapat</button></div></form></dialog>
 <dialog id="onizD" aria-labelledby="onizBas"><div class="ic"><h2 id="onizBas"></h2><img id="onizImg" alt=""><div><button data-kapat>Kapat</button></div></div></dialog>
 
 <script>
