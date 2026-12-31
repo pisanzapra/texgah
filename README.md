@@ -8,11 +8,13 @@ TeX + tezgâh: tarayıcıda çalışan Türkçe LaTeX editörü. Belge kendi cih
 
 - pdfTeX, WebAssembly ile tarayıcının içinde çalışır
 - Yan yana kod ve PDF, telefonda sekmeli görünüm
-- Projeler, klasörler, belge taslağı, sürüm geçmişi, çöp kutusu
+- Projeler, renkli etiketler, toplu işlemler, klasörler, belge taslağı, sürüm geçmişi, çöp kutusu
 - 10 Türkçe şablon: sunum, envanter, makale, rapor, deney raporu, ödev, dilekçe, özgeçmiş ve diğerleri
 - `beamer` ile sunum
 - Tablo düzenleyici: hücrelere yazma, Excel'den yapıştırma, var olan tabloyu düzenleme
 - Açık ve koyu görünüm
+- Overleaf'ten inen zip'leri tek tek veya topluca açma
+- Üstü çizili, vurgulu, renkli yazı ve diğer biçimler için düğmeler
 - Telefona veya bilgisayara uygulama gibi kurma, internetsiz çalışma
 - Komut, etiket, kaynak ve dosya adı tamamlama
 - Türkçe hata açıklamaları ve tek dokunuşla hatalı satıra gitme

@@ -29,11 +29,12 @@ let kayitZ = 0;
 async function kaydetHemen() {
   clearTimeout(kayitZ); kayitZ = 0;
   if (!proje.id) return;
-  proje.zaman = Date.now();
+  if (degisti) proje.zaman = Date.now(); degisti = false;
   try { await yaz('pr:' + proje.id, { ...proje }); }
   catch (e) { durum('Bu tarayıcıya kaydedilemedi. Kapatmadan önce kodu kopyalayın.', 'hata'); }
 }
-const kaydet = () => { clearTimeout(kayitZ); kayitZ = setTimeout(kaydetHemen, 300); };
+let degisti = false;
+const kaydet = (d = true) => { degisti ||= d; clearTimeout(kayitZ); kayitZ = setTimeout(kaydetHemen, 300); };
 addEventListener('pagehide', () => kayitZ && kaydetHemen());
 document.addEventListener('visibilitychange', () => document.hidden && kayitZ && kaydetHemen());
 
@@ -84,6 +85,7 @@ $('ayarBtn').onclick = () => { $('a-ana').replaceChildren(...Object.keys(proje.f
 /* ---------- Projeler sayfası ---------- */
 let sablonlar = [];
 const kimlik = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const oncesi = t => { const d = (Date.now() - t) / 6e4; return d < 1 ? 'az önce' : d < 60 ? Math.floor(d) + ' dakika önce' : d < 1440 ? Math.floor(d / 60) + ' saat önce' : d < 43200 ? Math.floor(d / 1440) + ' gün önce' : d < 525600 ? Math.floor(d / 43200) + ' ay önce' : Math.floor(d / 525600) + ' yıl önce'; };
 const zamanYaz = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 async function projeListe() { const r = []; for (const k of await anahtarlar()) if (String(k).startsWith('pr:')) { const p = await oku(k); if (p?.files) r.push(p); } return r.sort((a, b) => b.zaman - a.zaman); }
 async function evAc() {
@@ -92,40 +94,99 @@ async function evAc() {
   proje = { id: '', files: {}, cur: '', ana: '' }; $('atolye').hidden = true; $('ev').hidden = false; await gorunumAc('projeler');
 }
 let gorunum = 'projeler';
-function gorunumAc(g) {
-  gorunum = g;
-  for (const b of $('evnav').children) b.dataset.g === g ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+function gorunumAc(g, suz) {
+  gorunum = g; if (!suz) etkSuz = ''; secili.clear();
+  for (const b of $('evnav').children) b.dataset.g === g && !etkSuz ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   $('galeri').classList.toggle('tam', g === 'sablonlar'); $('galeri').hidden = $('sabBas').hidden = g === 'cop'; $('sabBas').textContent = g === 'sablonlar' ? 'Şablonlar' : 'Şablonla başla';
-  $('projeBolum').hidden = g === 'sablonlar'; $('listeBaslik').textContent = g === 'cop' ? 'Çöp kutusu' : 'Projeler'; $('evana').scrollTop = 0;
+  $('projeBolum').hidden = g === 'sablonlar'; $('listeBaslik').textContent = g === 'cop' ? 'Çöp kutusu' : etkSuz === 'yok' ? 'Etiketsiz projeler' : etiketler.find(e => e.id === etkSuz)?.ad || 'Projeler'; $('evana').scrollTop = 0;
   return projeCiz();
 }
 for (const b of $('evnav').children) b.onclick = () => gorunumAc(b.dataset.g);
 const kopyala = async p => { await projeKur(p.ad + ' (kopya)', { ...p.files }, p.ana || p.cur); projeCiz(); };
 const copeAt = async (p, at) => { await yaz('pr:' + p.id, { ...p, cop: at }); projeCiz(); };
+/* Etiketler: 'etiketler' = [{id, ad, renk}], projede p.etiket = [kimlikler] */
+const RENK = ['#e5484d', '#f08c2e', '#e0b400', '#30a46c', '#2f9fd0', '#4a7dff', '#a05ce0', '#d957a0', '#8b93a3'];
+let etiketler = [], etkSuz = '', sira = { s: 'zaman', y: -1 };
+const secili = new Set();
+const nokta = e => { const n = el('span', { className: 'nokta' }); n.style.setProperty('--r', RENK.includes(e.renk) ? e.renk : RENK[8]); return n; };
+const etkYaz = () => yaz('etiketler', etiketler).catch(() => {});
+async function etkOlustur(ad) {
+  ad = ad.trim().slice(0, 60); if (!ad) return null; const v = etiketler.find(e => e.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')); if (v) return v;
+  const e = { id: kimlik(), ad, renk: RENK[etiketler.length % RENK.length] }; etiketler.push(e); await etkYaz(); return e;
+}
+function etkCiz(hepsi) {
+  const y = async () => { const a = await sor({ baslik: 'Yeni etiketin adı', deger: '', evet: 'Oluştur' }); if (a) { await etkOlustur(a); projeCiz(); } };
+  const satir = (id, ad, n, e) => { const d = el('div', { className: 'satir' }, el('button', { onclick: () => { etkSuz = etkSuz === id ? '' : id; gorunumAc('projeler', true); } }, e ? nokta(e) : '', el('span', { textContent: ad }), el('span', { className: 'dim', textContent: n }))); if (etkSuz === id && gorunum === 'projeler') d.setAttribute('aria-current', 'true');
+    if (e) { const m = el('button', { className: 'simgeli', onclick: () => menu(e.ad, [
+      ['Yeniden adlandır', async () => { const a = await sor({ baslik: 'Etiketin yeni adı', deger: e.ad, evet: 'Kaydet' }); if (a) { e.ad = a.slice(0, 60); await etkYaz(); projeCiz(); } }],
+      ['Rengini değiştir', async () => { e.renk = RENK[(RENK.indexOf(e.renk) + 1) % RENK.length]; await etkYaz(); projeCiz(); }],
+      ['Etiketi sil', async () => { if (!await sor({ baslik: `“${e.ad}” etiketi silinsin mi?`, yazi: 'Projeler silinmez, yalnızca etiketleri kalkar.', evet: 'Etiketi sil' })) return; etiketler = etiketler.filter(x => x !== e); await etkYaz(); for (const p of await projeListe()) if (p.etiket?.includes(e.id)) await yaz('pr:' + p.id, { ...p, etiket: p.etiket.filter(x => x !== e.id) }); if (etkSuz === e.id) etkSuz = ''; projeCiz(); }],
+    ]) }, simge('uc')); m.setAttribute('aria-label', e.ad + ' etiketi seçenekleri'); d.append(m); } return d; };
+  const say = f => hepsi.filter(p => !p.cop && f(p)).length, arti = el('button', { className: 'simgeli', title: 'Yeni etiket', onclick: y }, simge('art')); arti.setAttribute('aria-label', 'Yeni etiket');
+  $('etkYan').replaceChildren(el('div', { className: 'baslik' }, el('b', { textContent: 'Etiketler' }), arti), ...etiketler.map(e => satir(e.id, e.ad, say(p => p.etiket?.includes(e.id)), e)), etiketler.length ? satir('yok', 'Etiketsiz', say(p => !p.etiket?.length)) : '', el('button', { className: 'yeni', textContent: 'Yeni etiket', onclick: y }));
+}
+function etiketle(l) {
+  const ciz = isa => $('etkSec').replaceChildren(...etiketler.map(e => { const n = l.filter(p => p.etiket?.includes(e.id)).length, k = el('input', { type: 'checkbox', value: e.id, checked: isa.has(e.id) || n === l.length, indeterminate: !isa.has(e.id) && n > 0 && n < l.length }); return el('label', { className: 'kutu' }, k, nokta(e), e.ad); }), etiketler.length ? '' : el('p', { className: 'dim', textContent: 'Henüz etiket yok. Aşağıya adını yazıp ekleyin.' }));
+  const kutular = () => [...$('etkSec').querySelectorAll('input')];
+  ciz(new Set()); $('etkBas').textContent = l.length === 1 ? l[0].ad : `${l.length} projeyi etiketle`; $('etkYeni').value = '';
+  const ekle = async () => { const y = $('etkYeni').value; $('etkYeni').value = ''; const e = await etkOlustur(y); if (!e) return; const a = new Set(kutular().filter(k => k.checked).map(k => k.value)); a.add(e.id); ciz(a); };
+  $('etkEkle').onclick = ekle; $('etkYeni').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ekle(); } };
+  $('etiketF').onsubmit = async e => {
+    e.preventDefault(); if ($('etkYeni').value.trim()) await ekle(); const k = kutular();
+    for (const p of l) { const g = new Set(p.etiket || []); for (const x of k) if (!x.indeterminate) x.checked ? g.add(x.value) : g.delete(x.value); await yaz('pr:' + p.id, { ...p, etiket: [...g] }); }
+    $('etiketD').close(); secili.clear(); projeCiz();
+  };
+  $('etiketD').showModal();
+}
+async function kaliciSil(l) {
+  if (!await sor({ baslik: l.length === 1 ? `“${l[0].ad}” kalıcı olarak silinsin mi?` : `${l.length} proje kalıcı olarak silinsin mi?`, yazi: 'Projeler ve sürüm geçmişleri bu cihazdan silinir, geri alınamaz.', evet: 'Kalıcı sil' })) return;
+  for (const p of l) { await sil('pr:' + p.id); await sil('gm:' + p.id); } secili.clear(); projeCiz();
+}
 async function projeCiz() {
-  const q = $('projeAra').value.toLocaleLowerCase('tr'), cop = gorunum === 'cop', hepsi = (await projeListe()).filter(p => !!p.cop === cop), l = hepsi.filter(p => p.ad.toLocaleLowerCase('tr').includes(q));
+  const tum = await projeListe(), cop = gorunum === 'cop', q = $('projeAra').value.toLocaleLowerCase('tr'), hepsi = tum.filter(p => !!p.cop === cop);
+  const l = hepsi.filter(p => p.ad.toLocaleLowerCase('tr').includes(q) && (cop || !etkSuz || (etkSuz === 'yok' ? !p.etiket?.length : p.etiket?.includes(etkSuz)))), say = p => Object.keys(p.files).length;
+  l.sort((a, b) => sira.y * (sira.s === 'ad' ? a.ad.localeCompare(b.ad, 'tr', { numeric: true }) : sira.s === 'dosya' ? say(a) - say(b) : a.zaman - b.zaman));
+  for (const i of secili) if (!l.some(p => p.id === i)) secili.delete(i);
+  etkCiz(tum);
+  for (const b of document.querySelectorAll('#projeBasi [data-s]')) { const k = b.dataset.s; b.textContent = { ad: 'Ad', dosya: 'Dosya', zaman: 'Son değişiklik' }[k] + (sira.s === k ? sira.y < 0 ? ' ↓' : ' ↑' : ''); b.onclick = () => { sira = { s: k, y: sira.s === k ? -sira.y : k === 'ad' ? 1 : -1 }; projeCiz(); }; }
+  const topluCiz = () => { const n = secili.size; $('toplu').hidden = !n; $('topluSay').textContent = n + ' seçili'; $('hepsiSec').checked = n > 0 && n === l.length; $('hepsiSec').indeterminate = n > 0 && n < l.length;
+    for (const b of $('toplu').querySelectorAll('button')) b.hidden = { etiket: cop, cop, geri: !cop, sil: !cop, zip: !indirici }[b.dataset.t] || false; };
   const dugme = (t, i, f) => { const b = el('button', { className: 'simgeli hizli', title: t, onclick: f }, simge(i)); b.setAttribute('aria-label', t); return b; };
   $('projeler').replaceChildren(...l.map(p => {
-    const n = Object.keys(p.files).length, z = zamanYaz(p.zaman);
-    if (cop) return el('li', {}, el('span', { className: 'ad', textContent: p.ad }), el('button', { textContent: 'Geri al', onclick: () => copeAt(p, false) }), el('button', { textContent: 'Kalıcı sil', onclick: async () => { if (await sor({ baslik: `“${p.ad}” kalıcı olarak silinsin mi?`, yazi: 'Proje ve sürüm geçmişi bu cihazdan silinir, geri alınamaz.', evet: 'Kalıcı sil' })) { await sil('pr:' + p.id); await sil('gm:' + p.id); projeCiz(); } } }));
-    const b = el('button', { className: 'ad', onclick: () => projeAc(p.id) }, p.ad, el('small', { className: 'dim' }, el('i', { style: 'font-style:normal', textContent: z + ' · ' }), n + ' dosya'));
-    const m = el('button', { className: 'simgeli', onclick: () => menu(p.ad, [
-      ['Aç', () => projeAc(p.id)],
-      ['Yeniden adlandır', async () => { const ad = await sor({ baslik: 'Projenin yeni adı', deger: p.ad, evet: 'Kaydet' }); if (ad) { await yaz('pr:' + p.id, { ...p, ad }); projeCiz(); } }],
-      ['Kopyasını oluştur', () => kopyala(p)],
-      indirici && ['Zip olarak indir', () => zipIndir(p)],
-      ['Çöpe at', () => copeAt(p, true)],
-    ]) }, simge('uc')); m.setAttribute('aria-label', p.ad + ' seçenekleri');
-    return el('li', {}, b, el('time', { className: 'dim', textContent: z }), indirici ? dugme('Zip olarak indir', 'indir', () => zipIndir(p)) : '', m);
+    const n = say(p), k = el('input', { type: 'checkbox', checked: secili.has(p.id) }); k.setAttribute('aria-label', p.ad + ' projesini seç');
+    const ad = cop ? el('span', { className: 'ad', textContent: p.ad }) : el('button', { className: 'ad', textContent: p.ad, onclick: () => projeAc(p.id) });
+    const zm = el('time', { className: 'sz', textContent: oncesi(p.zaman), title: zamanYaz(p.zaman) }), et = (p.etiket || []).map(i => etiketler.find(e => e.id === i)).filter(Boolean).map(e => el('span', { className: 'etk' }, nokta(e), e.ad));
+    const li = el('li', { className: secili.has(p.id) ? 'sec' : '' }, k, el('div', { className: 'orta' }, ad, ...et, el('small', { textContent: `${oncesi(p.zaman)} · ${n} dosya` })), el('span', { className: 'sg', textContent: n }), zm);
+    k.onchange = () => { k.checked ? secili.add(p.id) : secili.delete(p.id); li.classList.toggle('sec', k.checked); topluCiz(); };
+    if (cop) li.append(el('button', { textContent: 'Geri al', onclick: () => copeAt(p, false) }), el('button', { textContent: 'Kalıcı sil', onclick: () => kaliciSil([p]) }));
+    else {
+      const m = el('button', { className: 'simgeli', onclick: () => menu(p.ad, [
+        ['Aç', () => projeAc(p.id)],
+        ['Etiketle', () => etiketle([p])],
+        ['Yeniden adlandır', async () => { const ad = await sor({ baslik: 'Projenin yeni adı', deger: p.ad, evet: 'Kaydet' }); if (ad) { await yaz('pr:' + p.id, { ...p, ad }); projeCiz(); } }],
+        ['Kopyasını oluştur', () => kopyala(p)],
+        indirici && ['Zip olarak indir', () => zipIndir(p)],
+        ['Çöpe at', () => copeAt(p, true)],
+      ]) }, simge('uc')); m.setAttribute('aria-label', p.ad + ' seçenekleri');
+      li.append(indirici ? dugme('Zip olarak indir', 'indir', () => zipIndir(p)) : '', m);
+    }
+    return li;
   }));
-  if (!l.length) $('projeler').append(el('li', { className: 'bos dim', textContent: q ? 'Bu adla eşleşen proje yok.' : cop ? 'Çöp kutusu boş.' : 'Henüz proje yok. Bir şablon seçin ya da .tex veya .zip dosyanızı buraya sürükleyin.' }));
+  if (!l.length) $('projeler').append(el('li', { className: 'bos dim', textContent: q || etkSuz && !cop ? 'Buna uyan proje yok.' : cop ? 'Çöp kutusu boş.' : 'Henüz proje yok. Aşağıdan bir şablon seçin ya da .tex veya .zip dosyanızı buraya sürükleyin.' }));
+  $('hepsiSec').onchange = e => { l.forEach(p => e.target.checked ? secili.add(p.id) : secili.delete(p.id)); projeCiz(); };
+  for (const b of $('toplu').querySelectorAll('button')) b.onclick = async () => {
+    const sec = l.filter(p => secili.has(p.id)), t = b.dataset.t;
+    if (t === 'etiket') return etiketle(sec); if (t === 'sil') return kaliciSil(sec); if (t === 'zip') return sec.length === 1 ? zipIndir(sec[0]) : yedekle(sec, 'texgah-projeler.zip');
+    if (t !== 'bos') for (const p of sec) await yaz('pr:' + p.id, { ...p, cop: t === 'cop' }); secili.clear(); projeCiz();
+  };
+  topluCiz();
   $('yedek').hidden = !indirici || cop || !hepsi.length;
 }
 async function sablondan(s) { const ad = await sor({ baslik: 'Projenin adı', deger: s.ad, evet: 'Oluştur' }); if (ad) projeAc(await projeKur(ad, { [s.dosya]: s.metin }, s.dosya)); }
 $('yeniProje').onclick = () => menu('Yeni proje', [...sablonlar.map(s => [s.ad, () => sablondan(s)]), ['Tex veya zip yükle', () => $('zipGir').click()]]);
 $('projeAra').oninput = projeCiz;
-async function projeKur(ad, files, ana) {
-  const id = kimlik(), p = { id, ad, files, cur: ana, ana, zaman: Date.now() };
+async function projeKur(ad, files, ana, ek) {
+  const id = kimlik(), p = { id, ad, files, cur: ana, ana, zaman: Date.now(), ...ek };
   try { await yaz('pr:' + id, p); } catch (e) { bellek.set('pr:' + id, p); }
   return id;
 }
@@ -211,7 +272,7 @@ const anaMi = ad => belgeMi(proje.files[ad]);
 function dosyaAc(ad) {
   gecmis = []; gelecek = []; proje.cur = ad; if (!anaMi(proje.ana) && anaMi(ad)) proje.ana = ad;
   kaynak.value = proje.files[ad] ?? ''; hataliSatir = 0; $('kaydir').scrollTop = 0;
-  boya(); agacCiz(); taslakCiz(); kaydet();
+  boya(); agacCiz(); taslakCiz(); kaydet(false);
   const v = listeVar(kaynak.value); $('sekme-liste').hidden = !v; if (!v && sekme === 'liste') sekmeAc('kod'); else listeCiz();
 }
 function ekleMetin(t, geri = 0) {
@@ -220,16 +281,39 @@ function ekleMetin(t, geri = 0) {
   if (geri) { const c = kaynak.selectionEnd - geri; kaynak.setSelectionRange(c, c); }
   secimeGit(true);
 }
-function sar(k) {
-  const a = kaynak.selectionStart, s = kaynak.value.slice(a, kaynak.selectionEnd); sonYazi = 0;
-  ekleMetin(`\\${k}{${s}}`, s ? 0 : 1);
+const SARPAKET = { sout: ['ulem', '\\usepackage[normalem]{ulem}\n'], uwave: ['ulem', '\\usepackage[normalem]{ulem}\n'], uuline: ['ulem', '\\usepackage[normalem]{ulem}\n'] };
+SARPAKET.vurgula = SARPAKET.sout;
+/* Seçimi bir komutla sarar. Seçim zaten o komutun içindeyse komutu kaldırır. */
+function sarIle(on, son) {
+  const a = kaynak.selectionStart, b = kaynak.selectionEnd, v = kaynak.value, s = v.slice(a, b); sonYazi = 0;
+  if (s && v.slice(a - on.length, a) === on && v.slice(b, b + son.length) === son) { kaynak.setSelectionRange(a - on.length, b + son.length); ekleMetin(s); kaynak.setSelectionRange(a - on.length, b - on.length); return; }
+  ekleMetin(on + s + son); const c = a + on.length; kaynak.setSelectionRange(c, c + s.length);
 }
+function sar(k) {
+  sarIle(`\\${k}{`, '}');
+  if (SARPAKET[k]) paketEkle(...SARPAKET[k]);
+  // soul paketinin \hl komutu içinde renk varken hata verir, bu tanım vermez
+  if (k === 'vurgula') { paketEkle('xcolor'); if (!/\\newcommand\{\\vurgula\}/.test(proje.files[proje.ana] || '')) onsozEkle('% \\vurgula{metin}: fosforlu kalem\n\\newcommand{\\vurgula}[1]{\\bgroup\\markoverwith{\\textcolor{yellow}{\\rule[-.6ex]{2pt}{2.6ex}}}\\ULon{#1}}\n'); }
+}
+$('bicimMenu').onclick = () => {
+  const a = kaynak.selectionStart, b = kaynak.selectionEnd, S = f => () => { kaynak.focus({ preventScroll: true }); kaynak.setSelectionRange(a, b); f(); }, alt = (t, l) => [t, () => menu(t, l)];
+  const cevre = o => S(() => { const s = kaynak.value.slice(a, b), i = `\\begin{${o}}\n`, e = `\n\\end{${o}}`, x = a && kaynak.value[a - 1] !== '\n' ? '\n' : ''; sonYazi = 0; ekleMetin(x + i + s + e + (kaynak.value[b] === '\n' || b === kaynak.value.length ? '' : '\n')); const c = a + x.length + i.length; kaynak.setSelectionRange(c, c + s.length); });
+  menu('Biçim', [
+    alt('Yazı rengi', [['Kırmızı', 'red'], ['Mavi', 'blue'], ['Yeşil', 'green!50!black'], ['Turuncu', 'orange'], ['Mor', 'violet'], ['Gri', 'gray']].map(([t, r]) => [t, S(() => { sarIle(`\\textcolor{${r}}{`, '}'); paketEkle('xcolor'); })])),
+    alt('Yazı boyutu', [['Çok küçük', 'scriptsize'], ['Küçük', 'small'], ['Büyük', 'large'], ['Daha büyük', 'Large'], ['Çok büyük', 'huge']].map(([t, k]) => [t, S(() => sarIle(`{\\${k} `, '}'))])),
+    alt('Hizalama', [['Sola', cevre('flushleft')], ['Ortaya', cevre('center')], ['Sağa', cevre('flushright')]]),
+    ['Küçük büyük harf', S(() => sar('textsc'))], ['Dalgalı altı çizili', S(() => sar('uwave'))], ['Çift altı çizili', S(() => sar('uuline'))],
+    ['Dipnot', S(() => sar('footnote'))], ['Alıntı', cevre('quote')], ['Kod bloğu', cevre('verbatim')], ['Yeni sayfa', S(() => { kaynak.setSelectionRange(b, b); blok('\\newpage\n'); })],
+  ]);
+};
 function paketEkle(ad, p) {
   // Gereken paket ana belgede yoksa başlangıç bölümüne ekler
-  const m = proje.ana, s = proje.files[m]; if (!s || new RegExp('\\\\usepackage(\\[[^\\]]*\\])?\\{[^}]*\\b' + ad + '\\b').test(s)) return;
-  const i = s.indexOf('\\begin{document}'); if (i < 0) return;
-  const satir = p || `\\usepackage{${ad}}\n`, y = s.slice(0, i) + satir + s.slice(i);
-  if (m === proje.cur) { const c = kaynak.selectionStart; kaynak.value = y; const k = c >= i ? c + satir.length : c; kaynak.setSelectionRange(k, k); yazildi(); } else proje.files[m] = y;
+  if (!new RegExp('^[^%\\n]*\\\\usepackage(\\[[^\\]]*\\])?\\{[^}]*\\b' + ad + '\\b', 'm').test(proje.files[proje.ana] || '')) onsozEkle(p || `\\usepackage{${ad}}\n`);
+}
+function onsozEkle(satir) {
+  const m = proje.ana, s = proje.files[m], i = s ? s.indexOf('\\begin{document}') : -1; if (i < 0) return;
+  const y = s.slice(0, i) + satir + s.slice(i);
+  if (m === proje.cur) { const c = kaynak.selectionStart, e = kaynak.selectionEnd, k = x => x >= i ? x + satir.length : x; kaynak.value = y; kaynak.setSelectionRange(k(c), k(e)); yazildi(); } else { proje.files[m] = y; kaydet(); }
 }
 const blok = (t, geri) => { const c = kaynak.selectionStart, o = kaynak.value[c - 1]; sonYazi = 0; ekleMetin((c && o !== '\n' ? '\n' : '') + t, geri); };
 for (const b of document.querySelectorAll('.arac button')) b.addEventListener('pointerdown', e => e.preventDefault());
@@ -319,7 +403,7 @@ kaynak.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); oneriKapat(); return; }
   }
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(), is = {
-    z: () => e.shiftKey ? gez(gelecek, gecmis) : gez(gecmis, gelecek), y: () => gez(gelecek, gecmis), b: () => sar('textbf'), i: () => sar('textit'),
+    z: () => e.shiftKey ? gez(gelecek, gecmis) : gez(gecmis, gelecek), y: () => gez(gelecek, gecmis), b: () => sar('textbf'), i: () => sar('textit'), u: () => sar('underline'), x: e.shiftKey && (() => sar('sout')),
     f: () => { $('araKutu').hidden = false; $('araMetin').focus(); }, '/': yorumla }[k];
   if (is) { e.preventDefault(); is(); }
 });
@@ -363,9 +447,9 @@ $('kopya').onclick = async () => {
 };
 
 /* ---------- Komut tamamlama ---------- */
-const KOMUT = 'section{} subsection{} subsubsection{} chapter{} paragraph{} textbf{} textit{} underline{} emph{} texttt{} textsc{} textcolor{}{} begin{} end{} item label{} ref{} eqref{} pageref{} cite{} footnote{} caption{} includegraphics[width=\\linewidth]{} input{} include{} usepackage{} documentclass{} title{} author{} date{} today maketitle tableofcontents newpage clearpage centering hline toprule midrule bottomrule multicolumn{}{}{} multirow{}{}{} href{}{} url{} frac{}{} sqrt{} sum int lim infty alpha beta gamma delta epsilon theta lambda mu pi sigma phi omega Delta Sigma Omega leq geq neq approx times cdot rightarrow left right quad qquad hspace{} vspace{} hfill vfill noindent newcommand{}{} renewcommand{}{} setlength{}{} large Large LARGE huge Huge small footnotesize bibliography{} bibliographystyle{} bibitem{} urun{}{}{}{}'.split(' ');
+const KOMUT = 'section{} subsection{} subsubsection{} chapter{} paragraph{} textbf{} textit{} underline{} sout{} uwave{} textsuperscript{} textsubscript{} emph{} texttt{} textsc{} textcolor{}{} begin{} end{} item label{} ref{} eqref{} pageref{} cite{} footnote{} caption{} includegraphics[width=\\linewidth]{} input{} include{} usepackage{} documentclass{} title{} author{} date{} today maketitle tableofcontents newpage clearpage centering hline toprule midrule bottomrule multicolumn{}{}{} multirow{}{}{} href{}{} url{} frac{}{} sqrt{} sum int lim infty alpha beta gamma delta epsilon theta lambda mu pi sigma phi omega Delta Sigma Omega leq geq neq approx times cdot rightarrow left right quad qquad hspace{} vspace{} hfill vfill noindent newcommand{}{} renewcommand{}{} setlength{}{} large Large LARGE huge Huge small footnotesize bibliography{} bibliographystyle{} bibitem{} urun{}{}{}{}'.split(' ');
 const ORTAM = 'document itemize enumerate description table tabular tabularx longtable figure equation equation* align align* center flushleft flushright abstract quote verbatim lstlisting minipage titlepage thebibliography tikzpicture cases matrix pmatrix bmatrix'.split(' ');
-const PAKET = 'amsmath amssymb amsthm graphicx xcolor geometry hyperref babel booktabs longtable tabularx multirow array fancyhdr titlesec enumitem caption subcaption float wrapfig listings siunitx setspace parskip microtype natbib cleveref url tikz pgfplots multicol lipsum'.split(' ');
+const PAKET = 'amsmath amssymb amsthm graphicx xcolor geometry hyperref babel booktabs longtable tabularx multirow array fancyhdr titlesec enumitem ulem soul caption subcaption float wrapfig listings siunitx setspace parskip microtype natbib cleveref url tikz pgfplots multicol lipsum'.split(' ');
 let oneriVar = [];
 const oneriKapat = () => { $('oneri').hidden = true; };
 const tumMetin = () => Object.values(proje.files).filter(metinMi).join('\n');
@@ -442,7 +526,7 @@ function taslakCiz() {
   const g = kaynak.value.replace(/(^|[^\\])%.*/g, '$1').replace(/^[\s\S]*\\begin\{document\}/, '').replace(/\\(begin|end|label|ref|cite|includegraphics)(\[[^\]]*\])?\{[^}]*\}|\\[a-zA-Z]+|[^\p{L}\p{N}\s]/gu, ' ');
   $('sayac').textContent = (g.match(/\S+/g) || []).length + ' kelime';
 }
-$('yeniDosya').onclick = async () => { let ad = await sor({ baslik: 'Yeni dosyanın adı', yazi: 'Klasör için bolumler/giris.tex gibi yazın.', deger: 'bolum.tex', evet: 'Oluştur' }); ad = ad && adTemiz(ad); if (!ad) return; if (!/\.\w+$/.test(ad)) ad += '.tex'; ad = bosAd(ad); proje.files[ad] = ''; dosyaAc(ad); yanKapat(); sekmeAc('kod'); };
+$('yeniDosya').onclick = async () => { let ad = await sor({ baslik: 'Yeni dosyanın adı', yazi: 'Klasör için bolumler/giris.tex gibi yazın.', deger: 'bolum.tex', evet: 'Oluştur' }); ad = ad && adTemiz(ad); if (!ad) return; if (!/\.\w+$/.test(ad)) ad += '.tex'; ad = bosAd(ad); proje.files[ad] = ''; kaydet(); dosyaAc(ad); yanKapat(); sekmeAc('kod'); };
 $('yukleBtn').onclick = () => { resimSonra = null; $('yukle').click(); };
 const METIN = /\.(tex|bib|sty|cls|bst|txt|csv|cfg|def|ltx|md|clo|fd|json)$/i;
 const dosyaKoy = (f, ad, u) => { f[ad] = METIN.test(ad) ? new TextDecoder().decode(u) : u; };
@@ -482,13 +566,13 @@ function zipYap(files) {
 async function zipAc(u) {
   const v = new DataView(u.buffer, u.byteOffset, u.length), hata = () => new Error('Zip dosyası açılamadı.'); let e = u.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--; if (e < 0) throw hata();
-  let y = v.getUint32(e + 16, true), r = [], top = 0; const n = v.getUint16(e + 10, true); if (n > 500) throw new Error('Zip içinde çok fazla dosya var.');
+  let y = v.getUint32(e + 16, true), r = [], top = 0; const n = v.getUint16(e + 10, true); if (n > 3000) throw new Error('Zip içinde çok fazla dosya var.');
   for (let i = 0; i < n; i++) {
     if (y + 46 > u.length || v.getUint32(y, true) !== 0x02014b50) throw hata();
     const yon = v.getUint16(y + 10, true), b = v.getUint32(y + 20, true), son = v.getUint32(y + 24, true), al = v.getUint16(y + 28, true), yer = v.getUint32(y + 42, true), ad = new TextDecoder().decode(u.subarray(y + 46, y + 46 + al));
     y += 46 + al + v.getUint16(y + 30, true) + v.getUint16(y + 32, true);
     if (ad.endsWith('/') || /(^|\/)(__MACOSX|\.)/.test(ad)) continue;
-    if ((top += son) > 60e6) throw new Error('Zip çok büyük (en çok 60 MB).');
+    if ((top += son) > 400e6) throw new Error('Zip çok büyük (en çok 400 MB).');
     const bas = yer + 30 + v.getUint16(yer + 26, true) + v.getUint16(yer + 28, true), d = u.slice(bas, bas + b);
     if (yon !== 0 && yon !== 8) throw hata();
     r.push([ad, yon ? new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : d]);
@@ -497,29 +581,45 @@ async function zipAc(u) {
 }
 const zipIndir = p => dosyaIndir(adTemiz(p.ad).replace(/\//g, '-') + '.zip', zipYap(p.files), 'Zip indirildi.');
 $('zipAl').onclick = () => $('zipGir').click();
+const adKisalt = n => n.replace(/^.*\//, '').replace(/\.zip$/i, '').replace(/\.txt$/i, '').replace(/\.tex$/i, '');
+const zipMi = n => /\.zip$/i.test(n);
+/* Her zip ayrı projedir. İçinde yalnızca zip'ler olan dosya (Overleaf'in toplu indirmesi) da açılır. */
 async function projeYukle(l) {
-  if (!l.length) return;
-  try {
-    const f = {}, y = await dosyalariAl(l, f);
+  if (!l.length) return; durum('');
+  const acilan = [], olmayan = [];
+  const kur = async (ad, girdi) => {
+    const f = {}; for (const [n, d] of girdi) { const y = bosAd(adTemiz(n).replace(/\.(tex|bib|sty|cls)\.txt$/i, '.$1'), f); dosyaKoy(f, y, d); }
     if (metinMi(f['atolye-yedek.json'])) {
-      let n = 0; for (const p of JSON.parse(f['atolye-yedek.json']).projeler) {
-        const k = p.klasor + '/', d = Object.fromEntries(Object.entries(f).filter(([a]) => a.startsWith(k)).map(([a, v]) => [a.slice(k.length), v]));
-        if (Object.values(d).some(metinMi)) { await projeKur(String(p.ad), d, String(p.ana || '')); n++; }
-      }
-      await gorunumAc('projeler'); return sor({ baslik: `${n} proje geri yüklendi` });
+      for (const p of JSON.parse(f['atolye-yedek.json']).projeler) {
+        const k = p.klasor + '/', d = Object.fromEntries(Object.entries(f).filter(([a]) => a.startsWith(k)).map(([a, v]) => [a.slice(k.length), v])); if (!Object.values(d).some(metinMi)) continue;
+        const e = []; for (const a of p.etiket || []) { const x = await etkOlustur(String(a)); if (x) e.push(x.id); }
+        acilan.push(await projeKur(String(p.ad), d, String(p.ana || ''), { etiket: e, ...(p.zaman > 0 ? { zaman: +p.zaman } : {}) }));
+      } return;
     }
-    const ana = [y.find(n => /(^|\/)main\.tex$/.test(n) && belgeMi(f[n])), y.find(n => !n.includes('/') && belgeMi(f[n])), y.find(n => belgeMi(f[n]))].find(Boolean);
-    if (!ana) throw new Error('Yüklenen dosyalarda \\documentclass içeren bir .tex belgesi yok.');
-    projeAc(await projeKur(l[0].name.replace(/\.(zip|tex|txt)$/i, '').replace(/\.tex$/i, ''), f, ana));
-  } catch (h) { sor({ baslik: 'Yüklenemedi', yazi: h.message || 'Dosya okunamadı.' }); }
+    const y = Object.keys(f), ana = [y.find(n => /(^|\/)main\.tex$/.test(n) && belgeMi(f[n])), y.find(n => !n.includes('/') && belgeMi(f[n])), y.find(n => belgeMi(f[n]))].find(Boolean);
+    if (!ana) { olmayan.push(`${ad}: \\documentclass içeren .tex yok`); return; }
+    acilan.push(await projeKur(ad, f, ana));
+  };
+  const tek = [];
+  for (const x of l) try {
+    const u = new Uint8Array(await x.arrayBuffer()); if (!zipMi(x.name)) { tek.push([x.name, u]); continue; }
+    const g = await zipAc(u);
+    if (g.length && g.every(([n]) => zipMi(n))) for (const [n, d] of g) { try { await kur(adKisalt(n), await zipAc(d)); } catch (h) { olmayan.push(`${adKisalt(n)}: ${h.message}`); } }
+    else await kur(adKisalt(x.name), g);
+  } catch (h) { olmayan.push(`${x.name}: ${h.message || 'okunamadı'}`); }
+  if (tek.length) await kur(adKisalt((tek.find(([n]) => /\.tex(\.txt)?$/i.test(n)) || tek[0])[0]), tek);
+  if (acilan.length === 1 && !olmayan.length) return projeAc(acilan[0]);
+  await gorunumAc('projeler');
+  sor({ baslik: acilan.length ? `${acilan.length} proje eklendi` : 'Yüklenemedi', yazi: olmayan.length ? `Eklenemeyen: ${olmayan.slice(0, 8).join('; ')}${olmayan.length > 8 ? ` ve ${olmayan.length - 8} tane daha` : ''}` : '' });
 }
 $('zipGir').onchange = async e => { const l = [...e.target.files]; e.target.value = ''; projeYukle(l); };
-$('yedek').onclick = async () => {
+async function yedekle(pl, dosya) {
   const f = {}, l = [], ad = new Set();
-  for (const p of (await projeListe()).filter(p => !p.cop)) { let k = adTemiz(p.ad).replace(/\//g, '-') || 'proje', i = 2; const t = k; while (ad.has(k)) k = `${t}-${i++}`; ad.add(k); l.push({ klasor: k, ad: p.ad, ana: p.ana }); for (const n in p.files) f[k + '/' + n] = p.files[n]; }
+  for (const p of pl) { let k = adTemiz(p.ad).replace(/\//g, '-') || 'proje', i = 2; const t = k; while (ad.has(k)) k = `${t}-${i++}`; ad.add(k); l.push({ klasor: k, ad: p.ad, ana: p.ana, zaman: p.zaman, etiket: (p.etiket || []).map(i => etiketler.find(e => e.id === i)?.ad).filter(Boolean) }); for (const n in p.files) f[k + '/' + n] = p.files[n]; }
   f['atolye-yedek.json'] = JSON.stringify({ surum: 1, projeler: l }, null, 1);
-  await dosyaIndir('texgah-yedek.zip', zipYap(f), 'Yedek indirildi.');
-};
+  await dosyaIndir(dosya, zipYap(f), 'Yedek indirildi.');
+}
+$('yedek').onclick = async () => yedekle((await projeListe()).filter(p => !p.cop), 'texgah-yedek.zip');
 $('projeZip').onclick = () => { if (kayitZ) kaydetHemen(); zipIndir(proje); };
 let suruk = 0;
 const dosyaliMi = e => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -653,7 +753,7 @@ $('urunSonraki').onclick = () => { if (urunYaz()) urunAc(-1); };
 let isci = null, hazir = null, mesaj = null;
 const ekPaket = new Set();
 const AD = { 'sunum': 'Sunum paketleri', 'paketler': 'Ek paketler', 'yazitipi-2': 'Ek yazı tipleri', 'cizim': 'Çizim paketleri', 'yazitipi-ek': 'Ek yazı tipleri', 'yazitipi-cm': 'Ek yazı tipleri' };
-const MOTOR = [['tex/pdftex-worker.js', 'text'], ['tex/pdftex.wasm', 'arrayBuffer'], ['tex/bicim.json', 'text'], ['tex/temel.json', 'text'], ['tex/yazitipi.json', 'text']], SURUM = 'm5:';
+const MOTOR = [['tex/pdftex-worker.js', 'text'], ['tex/pdftex.wasm', 'arrayBuffer'], ['tex/bicim.json', 'text'], ['tex/temel.json', 'text'], ['tex/yazitipi.json', 'text']], SURUM = 'm6:';
 const mb = n => (n / 1e6).toFixed(1).replace('.', ',') + ' MB';
 /* Önce cihazda saklanan kopyaya bakar, yoksa indirir. Bağlantı 25 saniye susarsa yeniden dener. */
 const yerel = !!window.YEREL;
@@ -873,7 +973,7 @@ $('pdfIndir').onclick = () => dosyaIndir(pdfAd, new Blob([pdfVeri], { type: 'app
 
 /* ---------- Açılış ---------- */
 async function dbHazir() {
-  Object.assign(ayar, await oku('ayar') || {}); ayarUygula();
+  Object.assign(ayar, await oku('ayar') || {}); ayarUygula(); etiketler = await oku('etiketler') || etiketler;
   // Kayıt alanı geç açıldıysa bu arada oluşturulan projeleri oraya taşı
   for (const [k, v] of bellek) await yaz(k, v).catch(() => {});
   // Bu sayfanın ilk sürümünde tek proje vardı: varsa projelere taşı
@@ -885,7 +985,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', ayarUygula)
 /* Kendi adresinde açıldığında uygulama gibi kurulabilir. Claude içinde ve yerel dosyada bu bölüm çalışmaz. */
 if (!yerel && !window.claude && 'serviceWorker' in navigator && isSecureContext) {
   const bag = (rel, href) => document.head.append(el('link', { rel, href }));
-  bag('manifest', 'uygulama.webmanifest'); bag('apple-touch-icon', 'ikon/apple-180.png'); document.head.append(el('meta', { name: 'theme-color', content: '#14241c' }));
+  bag('manifest', 'uygulama.webmanifest'); bag('apple-touch-icon', 'ikon/apple-180.png'); document.head.append(el('meta', { name: 'theme-color', content: '#12151c' }));
   navigator.serviceWorker.register('sw.js').catch(e => console.warn('İnternetsiz kip açılamadı', e));
   navigator.storage?.persist?.().catch(() => {});
   $('cevrimdisi').hidden = false;
