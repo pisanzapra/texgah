@@ -2,7 +2,7 @@
 
 # TeXgâh
 
-TeX + tezgâh: tarayıcıda çalışan Türkçe LaTeX editörü. Belge kendi cihazında derlenir, metin hiçbir sunucuya gönderilmez. Hesap ve kurulum gerekmez.
+TeX + tezgâh: tarayıcıda çalışan Türkçe LaTeX editörü. Belge kendi cihazında derlenir. Kendi gizli GitHub depona yedeklemeyi açmadıkça metin hiçbir sunucuya gönderilmez. Hesap ve kurulum gerekmez.
 
 ## Özellikler
 
@@ -43,14 +43,18 @@ Tarayıcıda `http://localhost:8000` adresini aç. `index.html` dosyasına çift
 
 Bu depoda yalnızca genel şablonlar durur. Kişisel şablonlar ayrı ve **özel** bir GitHub deposunda (ör. `texgah-veri`) tutulur, uygulama onları senin erişim anahtarınla okur. Anahtar yalnızca o cihazda saklanır, herkese açık depoya bağlanılmaz.
 
-1. GitHub'da *Settings > Developer settings > Fine-grained tokens* bölümünde yalnızca o depoya erişen, *Contents: Read-only* izinli bir anahtar oluştur.
+1. GitHub'da *Settings > Developer settings > Fine-grained tokens* bölümünde yalnızca o depoya erişen, *Contents: Read and write* izinli bir anahtar oluştur. Yalnızca şablonları okuyacaksan *Read-only* yeter, o durumda proje yedeğini kapat.
 2. TeXgâh'ta *Kendi şablonlarım* düğmesine bas, kullanıcı adını, depoyu ve anahtarı yaz.
 
 Depoda `sablonlar.json` (`id`, `ad`, `grup`, `aciklama`, `dosya`, `zip`, `surum` alanlı liste), `sablonlar/*.zip` ve `onizleme.zip` (`<id>.png`) bulunur.
 
+## Projelerin yedeği
+
+Bağlandıktan sonra projeler aynı özel depoya kendiliğinden yedeklenir (`projeler/<kimlik>/`). Değişen her proje ayrı bir commit olur, eski hâller depo geçmişinde kalır. Başka cihazda değişmiş bir projenin üstüne sorulmadan yazılmaz. *Yedekten al* düğmesi projeleri yeni bir cihaza getirir. Cihazdan silinen projenin yedeği silinmez.
+
 ## Bilinmesi gerekenler
 
-- Projeler tarayıcının IndexedDB alanında durur. Tarayıcı verileri silinirse projeler de gider, "Tümünü yedekle" ile zip alın.
+- Projeler tarayıcının IndexedDB alanında durur. Tarayıcı verileri silinirse projeler de gider, "Hepsini zip indir" ile zip alın.
 - İlk derlemede en çok 25 MB iner, sonra cihazda saklanır. Tam internetsiz kullanım için Ayarlar'dan her şeyi indirin.
 - Yaygın paketler vardır, hepsi yoktur. XeLaTeX ve LuaLaTeX desteklenmez. `biblatex` yalnızca `backend=bibtex` seçeneğiyle çalışır.
 - `babel` Türkçe ile kullanılırken `\usepackage[turkish,shorthands=off]{babel}` yazın, yoksa `=` işareti bozulur.

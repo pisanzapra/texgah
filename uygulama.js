@@ -21,7 +21,7 @@ const dbAc = () => new Promise(r => {
 });
 const islem = (mod, f, ms = 8000) => sure(new Promise((r, j) => { try { const t = db.transaction('p', mod), q = f(t.objectStore('p')); t.oncomplete = () => r(q.result); t.onerror = t.onabort = () => j(t.error); } catch (e) { j(e); } }), ms);
 const oku = k => db ? islem('readonly', s => s.get(k)).catch(() => null) : Promise.resolve(bellek.get(k));
-const yaz = (k, v) => db ? islem('readwrite', s => s.put(v, k)) : Promise.resolve(bellek.set(k, structuredClone(v)));
+const yaz = (k, v) => { if (/^(pr:|klasorler$|etiketler$)/.test(k)) yedekIste(); return db ? islem('readwrite', s => s.put(v, k)) : Promise.resolve(bellek.set(k, structuredClone(v))); };
 const sil = k => db ? islem('readwrite', s => s.delete(k)).catch(() => {}) : Promise.resolve(bellek.delete(k));
 const anahtarlar = () => db ? islem('readonly', s => s.getAllKeys()).catch(() => []) : Promise.resolve([...bellek.keys()]);
 let proje = { id: '', ad: '', files: {}, cur: '', ana: '', zaman: 0 };
@@ -157,7 +157,7 @@ function grupSatiri(g, n, hepsi) {
   return el('li', { className: 'grup' }, simge('klasor'), el('div', { className: 'orta' }, el('button', { className: 'ad', textContent: g.ad, onclick: () => grupAc(g.id) })), el('span', { className: 'dim', textContent: n + ' proje' }), m);
 }
 async function kaliciSil(l) {
-  if (!await sor({ baslik: l.length === 1 ? `“${l[0].ad}” kalıcı olarak silinsin mi?` : `${l.length} proje kalıcı olarak silinsin mi?`, yazi: 'Projeler ve sürüm geçmişleri bu cihazdan silinir, geri alınamaz.', evet: 'Kalıcı sil' })) return;
+  if (!await sor({ baslik: l.length === 1 ? `“${l[0].ad}” kalıcı olarak silinsin mi?` : `${l.length} proje kalıcı olarak silinsin mi?`, yazi: 'Projeler ve sürüm geçmişleri bu cihazdan silinir, geri alınamaz.' + (ydAcik() ? ' Gizli depodaki yedekler silinmez.' : ''), evet: 'Kalıcı sil' })) return;
   for (const p of l) { await sil('pr:' + p.id); await sil('gm:' + p.id); } secili.clear(); projeCiz();
 }
 async function projeCiz() {
@@ -220,9 +220,10 @@ let gizliSablon = [], gizliResim = {};
 try { Object.assign(gizli, JSON.parse(localStorage.getItem(GA) || '{}')); } catch (e) {}
 const gizliYaz = (t, hata) => { for (const i of ['gizliDurum', 'gizliNot']) { $(i).textContent = t; $(i).hidden = !t; $(i).classList.toggle('kotu', !!hata); } };
 const gizliHata = e => e.acik ? `“${gizli.depo}” herkese açık bir depo. Şablonlar için özel deponuzu yazın.` : e.durum === 401 ? 'Erişim anahtarı geçersiz ya da süresi dolmuş.' : e.durum === 403 || e.durum === 404 ? 'Depo bulunamadı ya da anahtarın bu depoya erişimi yok.' : e instanceof TypeError ? 'Bağlantı kurulamadı. Daha önce açılmış şablonlar internetsiz de çalışır.' : e.message;
-async function gizliAl(yol, ham) {
-  const r = await sure(fetch(`https://api.github.com/repos/${encodeURIComponent(gizli.sahip)}/${encodeURIComponent(gizli.depo)}${yol && '/contents/' + yol.split('/').map(encodeURIComponent).join('/')}`, { cache: 'no-store', headers: { Authorization: 'Bearer ' + gizli.anahtar, Accept: ham ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }), 60000, 'GitHub yanıt vermedi.');
-  if (!r.ok) throw Object.assign(new Error('GitHub hatası ' + r.status), { durum: r.status });
+const gizliAl = (yol, ham) => gizliIste(yol && '/contents/' + yol.split('/').map(encodeURIComponent).join('/'), { ham });
+async function gizliIste(yol, { ham, govde, m } = {}) {
+  const r = await sure(fetch(`https://api.github.com/repos/${encodeURIComponent(gizli.sahip)}/${encodeURIComponent(gizli.depo)}${yol}`, { method: m || 'GET', body: govde && JSON.stringify(govde), cache: 'no-store', headers: { Authorization: 'Bearer ' + gizli.anahtar, Accept: ham ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } }), govde ? 180000 : 60000, 'GitHub yanıt vermedi.');
+  if (!r.ok) throw Object.assign(new Error('GitHub hatası ' + r.status), { durum: r.status, yavas: r.status === 429 || r.status === 403 && (r.headers.has('retry-after') || r.headers.get('x-ratelimit-remaining') === '0') });
   return ham ? new Uint8Array(await sure(r.arrayBuffer(), 120000, 'İndirme yarıda kaldı.')) : r.json();
 }
 async function gizliDosya(yol, surum) {
@@ -242,18 +243,122 @@ async function gizliBaglan() {
     const l = JSON.parse(new TextDecoder().decode(await gizliAl('sablonlar.json', true))), zip = await gizliAl('onizleme.zip', true);
     await gizliGoster(l, zip); await yaz('gz:liste', { l, zip }).catch(() => {}); gizliYaz('');
     const kal = new Set(l.map(s => `gz:${s.zip}:${s.surum}`)); for (const k of await anahtarlar()) if (/^gz:sab/.test(k) && !kal.has(k)) sil(k);
-    $('gizliDurum').hidden = false; $('gizliDurum').textContent = `Bağlı: ${gizli.sahip}/${gizli.depo}, ${l.length} şablon.`;
+    $('gizliDurum').hidden = false; $('gizliDurum').textContent = `Bağlı: ${gizli.sahip}/${gizli.depo}, ${l.length} şablon.`; ydYaz(); clearTimeout(ydZ); ydZ = 0; yedekIste(1500);
   } catch (e) { gizliYaz(gizliHata(e), true); }
 }
 const gizliKaydet = () => { try { localStorage.setItem(GA, JSON.stringify(gizli)); } catch (e) {} };
-function gizliAyar() { $('g-sahip').value = gizli.sahip; $('g-depo').value = gizli.depo; $('g-anahtar').value = ''; $('g-anahtar').placeholder = gizli.anahtar ? 'Kayıtlı. Değiştirmek için yenisini yapıştırın.' : 'github_pat_…'; $('gizliKes').hidden = !gizli.anahtar; if (!$('gizliD').open) $('gizliD').showModal(); }
+function gizliAyar() { $('g-sahip').value = gizli.sahip; $('g-depo').value = gizli.depo; $('g-anahtar').value = ''; $('g-anahtar').placeholder = gizli.anahtar ? 'Kayıtlı. Değiştirmek için yenisini yapıştırın.' : 'github_pat_…'; $('gizliKes').hidden = !gizli.anahtar; $('g-yedek').checked = gizli.yedek !== false; if (!$('gizliD').open) $('gizliD').showModal(); }
 $('gizliBtn').onclick = gizliAyar;
 $('gizliF').onsubmit = async e => {
-  e.preventDefault(); const a = $('g-anahtar').value.trim(); gizli.sahip = $('g-sahip').value.trim(); gizli.depo = $('g-depo').value.trim(); if (a) gizli.anahtar = a;
+  e.preventDefault(); const a = $('g-anahtar').value.trim(); gizli.sahip = $('g-sahip').value.trim(); gizli.depo = $('g-depo').value.trim(); if (a) gizli.anahtar = a; gizli.yedek = $('g-yedek').checked;
   if (!gizli.sahip || !gizli.depo || !gizli.anahtar) return gizliYaz('Üç alanı da doldurun.', true);
   gizliKaydet(); gizliYaz('Bağlanıyor…'); await gizliBaglan(); if (!$('gizliDurum').classList.contains('kotu')) $('gizliD').close();
 };
-$('gizliKes').onclick = async () => { gizli.anahtar = ''; gizliKaydet(); for (const k of await anahtarlar()) if (String(k).startsWith('gz:')) await sil(k); gizliSablon = []; galeriCiz(); gizliYaz(''); $('gizliD').close(); };
+$('gizliKes').onclick = async () => { gizli.anahtar = ''; gizliKaydet(); for (const k of await anahtarlar()) if (String(k).startsWith('gz:')) await sil(k); gizliSablon = []; galeriCiz(); gizliYaz(''); clearTimeout(ydZ); ydZ = 0; ydYaz(''); $('gizliD').close(); };
+
+/* ---------- Projelerin gizli depoya yedeği ----------
+   projeler/<kimlik>/proje.json ve projeler/<kimlik>/dosya/... Değişen her proje ayrı bir commit olur, eski hâlleri depo geçmişinde kalır.
+   'yd:durum' = {depo, iz: {<kimlik>: son yedeğin izi}}. İz, git'in dosya özetlerinden çıkar: aynıysa hiçbir şey gönderilmez.
+   Depodaki kopya son yedekten beri başka cihazda değiştiyse üstüne yazılmaz. Cihazdaki proje silinince yedeği silinmez. */
+let ydZ = 0, ydSurer = false, ydYine = false, ydSon = 0, ydFark = [];
+const ydAcik = () => !!(gizli.anahtar && gizli.sahip && gizli.depo && gizli.yedek !== false);
+function yedekIste(ms = 45000) { if (ydSurer) { ydYine = true; return; } if (ydAcik() && !ydZ) ydZ = setTimeout(() => yedekGonder(), ms); }
+function ydYaz(t, hata) {
+  const a = ydAcik(); $('ydSatir').hidden = !a; $('evNot').textContent = a ? 'Projeler bu tarayıcıda saklanır ve gizli deponuza yedeklenir.' : 'Projeler yalnızca bu tarayıcıda saklanır. Tarayıcı verileri silinirse onlar da gider, arada yedek alın.';
+  if (t !== undefined) { $('ydYazi').textContent = t; $('ydYazi').classList.toggle('kotu', !!hata); }
+  $('ydSimdi').disabled = $('ydGeri').disabled = ydSurer;
+}
+const ydHata = e => e.salt ? 'Yedeklenemedi: anahtar yalnızca okuyabiliyor. GitHub’da anahtarın Contents iznini “Read and write” yapın.' : e.durum === 429 || e.yavas ? 'GitHub çok fazla istek aldı, yedekleme birazdan sürecek.' : e instanceof TypeError ? 'İnternet yok. Bağlantı gelince yedeklenecek.' : 'Yedeklenemedi: ' + gizliHata(e);
+const ydOzet = async u => { const b = new TextEncoder().encode(`blob ${u.length}\0`), t = new Uint8Array(b.length + u.length); t.set(b); t.set(u, b.length); return [...new Uint8Array(await crypto.subtle.digest('SHA-1', t))].map(x => x.toString(16).padStart(2, '0')).join(''); };
+const ydIz = l => l.map(d => d.path + '\0' + d.sha).sort().join('\n');
+const ydB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+async function ydPaket(p) {
+  const ikili = Object.keys(p.files).filter(n => !metinMi(p.files[n])).sort();
+  const bilgi = { ad: p.ad, ana: p.ana || '', zaman: p.zaman || 0, klasor: prKlasor.find(g => g.id === p.klasor)?.ad || '', etiket: (p.etiket || []).map(i => etiketler.find(e => e.id === i)?.ad).filter(Boolean).sort(), cop: !!p.cop, bosKlasor: [...(p.klasorler || [])].sort(), ikili };
+  const l = [{ path: 'proje.json', v: JSON.stringify(bilgi, null, 1) + '\n' }, ...Object.entries(p.files).map(([n, v]) => ({ path: 'dosya/' + n, v }))];
+  for (const d of l) { d.u = metinMi(d.v) ? new TextEncoder().encode(d.v) : new Uint8Array(d.v); d.sha = await ydOzet(d.u); }
+  return l;
+}
+async function ydUzak() {
+  const d = await gizliIste(''); if (d.private !== true) throw Object.assign(new Error('açık'), { acik: true });
+  const ref = '/git/ref/heads/' + d.default_branch, uc = (await gizliIste(ref)).object.sha, agac = (await gizliIste('/git/commits/' + uc)).tree.sha, t = await gizliIste(`/git/trees/${agac}?recursive=1`);
+  if (t.truncated) throw new Error('depoda çok fazla dosya var.');
+  const pr = {}, var_ = new Set();
+  for (const x of t.tree) if (x.type === 'blob') { var_.add(x.sha); const m = /^projeler\/([^/]+)\/(.+)$/s.exec(x.path); if (m) (pr[m[1]] ||= []).push({ path: m[2], sha: x.sha }); }
+  return { dal: d.default_branch, uc, agac, pr, var_ };
+}
+async function ydDurum() { const d = await oku('yd:durum'), depo = gizli.sahip + '/' + gizli.depo; return d?.depo === depo ? d : { depo, iz: {} }; }
+const ydGonder = async (yol, govde, m = 'POST') => { try { return await gizliIste(yol, { govde, m }); } catch (e) { if (e.durum === 403 && !e.yavas) e.salt = true; throw e; } };
+async function ydProje(p, l, u) {
+  const agac = [];
+  for (const d of l) {
+    const o = { path: d.path, mode: '100644', type: 'blob' };
+    if (u.var_.has(d.sha)) o.sha = d.sha; else if (metinMi(d.v) && d.u.length < 2e5) o.content = d.v; else { o.sha = (await ydGonder('/git/blobs', { content: ydB64(d.u), encoding: 'base64' })).sha; u.var_.add(o.sha); }
+    agac.push(o);
+  }
+  const alt = await ydGonder('/git/trees', { tree: agac }), kok = await ydGonder('/git/trees', { base_tree: u.agac, tree: [{ path: 'projeler/' + p.id, mode: '040000', type: 'tree', sha: alt.sha }] });
+  const c = await ydGonder('/git/commits', { message: 'Yedek: ' + p.ad, tree: kok.sha, parents: [u.uc] });
+  try { await ydGonder('/git/refs/heads/' + u.dal, { sha: c.sha, force: false }, 'PATCH'); } catch (e) { if (e.durum === 409 || e.durum === 422) e.yaris = true; throw e; }
+  u.uc = c.sha; u.agac = kok.sha;
+}
+/* Çakışan projeler ydFark'a girer, zorla = kullanıcının "bu cihazdakini yedekle" dediği kimlik */
+async function ydTur(zorla) {
+  const u = await ydUzak(), s = await ydDurum(), fark = [], bozuk = []; let n = 0;
+  for (const { id } of await projeListe()) {
+    const p = await oku('pr:' + id); if (!p?.files) continue;
+    const l = await ydPaket(p), iz = ydIz(l), r = u.pr[id] && ydIz(u.pr[id]), e = s.iz[id];
+    if (r !== iz) {
+      if (r && r !== e && id !== zorla) { fark.push({ id, ad: p.ad, yeni: iz === e }); continue; }
+      ydYaz(`Yedekleniyor: ${p.ad}`);
+      try { await ydProje(p, l, u); n++; } catch (x) { if (!x.yaris && (x.durum === 422 || x.durum === 413)) { bozuk.push(p.ad); continue; } throw x; }
+    }
+    if (e !== iz) { s.iz[id] = iz; await yaz('yd:durum', s).catch(() => {}); }
+  }
+  ydFark = fark; ydSon = Date.now();
+  ydYaz(bozuk.length ? `Yedeklenemeyen proje: ${bozuk.join(', ')}. Dosya adlarını ve boyutlarını kontrol edin.` : fark.length ? `Başka cihazda değişmiş, üstüne yazılmadı: ${fark.map(f => f.ad).join(', ')}. “Yedekten al” ile seçin.` : `Projeler gizli depoda yedekli (${zamanYaz(ydSon)}).`, bozuk.length || fark.length);
+  return n;
+}
+async function yedekGonder(zorla) {
+  clearTimeout(ydZ); ydZ = 0; if (!ydAcik() || ydSurer) return; ydSurer = true; ydYine = false; ydYaz('Yedek denetleniyor…');
+  const is = async () => { for (let i = 0; ; i++) try { return await ydTur(zorla); } catch (e) { if (!e.yaris || i > 2) throw e; } };
+  let bek = 45000;
+  try { if (kayitZ) await kaydetHemen(); ydYine = false; await (navigator.locks ? navigator.locks.request('texgah-yedek', is) : is()); }
+  catch (e) { ydYaz(ydHata(e), true); if (!e.salt && ![401, 404].includes(e.durum) && !e.acik) { ydYine = true; bek = 300000; } }
+  ydSurer = false; ydYaz(); if (ydYine) { ydYine = false; yedekIste(bek); }
+}
+$('ydSimdi').onclick = () => yedekGonder();
+addEventListener('online', () => { clearTimeout(ydZ); ydZ = 0; yedekIste(2000); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ydZ) yedekGonder(); });
+
+const ydBlob = sha => gizliIste('/git/blobs/' + sha, { ham: true }), ydCoz = u => new TextDecoder('utf-8', { ignoreBOM: true }).decode(u);
+const ydBilgi = async l => { const b = l.find(d => d.path === 'proje.json'); return b ? JSON.parse(ydCoz(await ydBlob(b.sha))) : null; };
+async function ydSirayla(l, f, n = 6) { const r = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) { const k = i++; r[k] = await f(l[k]); } })); return r; }
+/* yeniKimlik: çakışmada yedekteki, cihazdakine dokunmadan ayrı bir proje olarak gelir */
+async function ydAl(x, yeniKimlik) {
+  const files = {}, b = x.b, ikili = new Set(b.ikili || []), l = x.l.filter(d => d.path.startsWith('dosya/'));
+  const v = await ydSirayla(l, d => ydBlob(d.sha)); l.forEach((d, i) => { const n = d.path.slice(6); files[n] = ikili.has(n) ? v[i] : ydCoz(v[i]); });
+  const et = []; for (const a of b.etiket || []) { const e = await etkOlustur(String(a)); if (e) et.push(e.id); }
+  const g = b.klasor ? await grpOlustur(String(b.klasor)) : null, id = yeniKimlik ? kimlik() : x.id;
+  // İndirme sürerken cihazdaki değiştiyse üstüne yazma
+  const simdi = !yeniKimlik && await oku('pr:' + id); if (simdi && ydIz(await ydPaket(simdi)) !== x.iz) throw new Error('proje bu sırada değişti, yeniden deneyin.');
+  await yaz('pr:' + id, { id, ad: String(b.ad || 'Proje') + (yeniKimlik ? ' (yedek)' : ''), files, ana: b.ana || '', cur: b.ana || '', zaman: b.zaman || Date.now(), klasor: g?.id || '', etiket: et, klasorler: b.bosKlasor || [], cop: !!b.cop });
+  if (!yeniKimlik) { const s = await ydDurum(); s.iz[id] = ydIz(x.l); await yaz('yd:durum', s); }
+}
+async function ydGeriAl() {
+  if (ydSurer) return; clearTimeout(ydZ); ydZ = 0; ydSurer = true; ydYaz('Yedekler okunuyor…'); let l = [];
+  const bitir = (t, h) => { ydSurer = false; ydYaz(t, h); };
+  try {
+    const u = await ydUzak(), s = await ydDurum();
+    for (const [id, a] of Object.entries(u.pr)) { const p = await oku('pr:' + id), iz = p ? ydIz(await ydPaket(p)) : ''; if (iz !== ydIz(a)) l.push({ id, l: a, iz, tur: !p ? 'yok' : iz === s.iz[id] ? 'yeni' : ydIz(a) === s.iz[id] ? 'eski' : 'fark' }); }
+    l = l.filter(x => x.tur !== 'eski'); await ydSirayla(l, async x => { x.b = await ydBilgi(x.l); }); l = l.filter(x => x.b).sort((a, b) => (b.b.zaman || 0) - (a.b.zaman || 0));
+  } catch (e) { return bitir(ydHata(e).replace('Yedeklenemedi', 'Yedek okunamadı'), true); }
+  bitir(l.length ? `Yedekte bu cihazdan farklı ${l.length} proje var.` : 'Yedekteki bütün projeler bu cihazda var.'); if (!l.length) return;
+  const al = async (k, yeniKimlik) => { if (ydSurer) return; ydSurer = true; try { for (const x of k) { ydYaz(`Yedekten alınıyor: ${x.b.ad}`); await ydAl(x, yeniKimlik); } bitir(k.length === 1 ? `“${k[0].b.ad}” yedekten alındı.` : `${k.length} proje yedekten alındı.`); } catch (e) { bitir(ydHata(e).replace('Yedeklenemedi', 'Yedekten alınamadı'), true); } projeCiz(); };
+  const yok = l.filter(x => x.tur === 'yok');
+  menu('Yedekten al', [yok.length > 1 && [`Cihazda olmayan ${yok.length} projenin hepsi`, () => al(yok)], ...l.map(x => [`${x.b.ad} · ${zamanYaz(x.b.zaman)}${x.tur === 'yeni' ? ' (yedekteki daha yeni)' : x.tur === 'fark' ? ' (iki yerde de değişmiş)' : x.b.cop ? ' (çöp kutusunda)' : ''}`,
+    () => x.tur !== 'fark' ? al([x]) : menu(`“${x.b.ad}” iki yerde de değişmiş`, [['Yedektekini ayrı proje olarak al', () => al([x], true)], ['Bu cihazdakini yedekle', () => yedekGonder(x.id)]])])]);
+}
+$('ydGeri').onclick = ydGeriAl;
 $('projeAra').oninput = projeCiz;
 async function projeKur(ad, files, ana, ek) {
   const id = kimlik(), p = { id, ad, files, cur: ana, ana, zaman: Date.now(), klasor: acikGrup, ...ek };
